@@ -1,3 +1,4 @@
+import {pesquisarNaPrevia} from "./pesquisa-ui.mjs";
 import {simular} from "./manual.mjs";
 import {reais} from "./calculo.mjs";
 const $=id=>document.getElementById(id), form=$("avaliar");
@@ -25,4 +26,35 @@ form.addEventListener("submit",e=>{
     if(r.link){$("fonte").href=r.link;$("fonte").hidden=false;}
     $("resultado").hidden=false;
   }catch(e){$("status").textContent=e.message;}
+});
+
+let ultimaPesquisa=0;
+function limparPesquisa(){
+  ultimaPesquisa++;
+  $("pesquisa-resultado").hidden=true;
+  $("pesquisa-itens").replaceChildren();
+  $("pesquisa-status").textContent="";
+}
+form.addEventListener("input",e=>{
+  if(["modelo","ano","km","condicao"].includes(e.target.name))limparPesquisa();
+});
+$("exemplo").addEventListener("click",limparPesquisa);
+$("pesquisar").addEventListener("click",async()=>{
+  limparPesquisa();
+  const ordem=ultimaPesquisa;
+  const a=Object.fromEntries(new FormData(form));
+  try{
+    const r=await pesquisarNaPrevia({modelo:a.modelo,ano:moedaOuVazio(a.ano),km:moedaOuVazio(a.km),condicao:a.condicao});
+    if(ordem!==ultimaPesquisa)return;
+    for(const x of r.achados){
+      const li=document.createElement("li");
+      li.textContent=[x.titulo,reais(x.valor),x.rotulo,x.km===null?"":x.km.toLocaleString("pt-BR")+" km"].filter(Boolean).join(" · ");
+      $("pesquisa-itens").append(li);
+    }
+    const info=[r.rejeitados.ano?"Ignorado: ano-modelo diferente.":"",
+                r.rejeitados.proveniencia?"Ignorado: leilão ou procedência não confirmada.":"",
+                r.rejeitados.outros?"Ignorado: condição ou km diferente.":""].filter(Boolean).join(" ");
+    $("pesquisa-status").textContent=(r.achados.length?"Demonstração: nenhuma consulta real. Os resultados não entram na conta.":"Nenhum resultado simulado para esta combinação. A calculadora manual continua disponível.")+" "+info;
+    $("pesquisa-resultado").hidden=!r.achados.length;
+  } catch(e){if(ordem===ultimaPesquisa)$("pesquisa-status").textContent=e.message;}
 });

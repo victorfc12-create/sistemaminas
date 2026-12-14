@@ -5,7 +5,7 @@
 <label>Marca, modelo e versão<input name="modelo" placeholder="Ex.: MG4 Urban Luxury 43 kWh" maxlength="100" required></label>
 <label>Ano-modelo<input name="ano" type="number" min="1980" max="2100" step="1" placeholder="2027" required></label>
 <label>Quilometragem<input name="km" type="number" min="0" max="999999" step="1" placeholder="400" required></label>
-<label>Condição<select name="condicao"><option value="usado">Seminovo ou usado</option><option value="licenciado">0 km licenciado</option><option value="zero">0 km sem emplacar</option></select></label></div></section>
+<label>Condição<select name="condicao"><option value="usado">Seminovo ou usado</option><option value="licenciado">0 km licenciado</option><option value="zero">0 km sem emplacar</option></select></label></div><div class="acoes"><button type="button" id="pesquisar" class="sec">Pesquisar referências · teste</button></div><p id="pesquisa-status" role="status"></p><div id="pesquisa-resultado" hidden><h3>Resultados simulados</h3><ul id="pesquisa-itens"></ul></div></section>
 <section><h2>Preço e margem</h2><div class="grid">
 <label>Venda provável (R$)<input name="venda" type="number" min=".01" max="100000000" step=".01" required></label>
 <label>Custos diretos (R$)<input name="custos" type="number" min="0" max="1000000" step=".01" required></label>
