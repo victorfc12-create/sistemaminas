@@ -216,6 +216,7 @@ tbody tr:hover td{background:rgba(59,130,246,.05)}
         👤 Entrar como Funcionário
       </button>
     </div>
+    <p id="gestor-recovery-link" style="margin-top:14px"><a href="./recuperar-gestor.html" style="color:#dfc59a">Esqueci minha senha</a></p>
     <div class="lb-footer">Sistema financeiro privado</div>
   </div>
 </div>
@@ -2788,6 +2789,7 @@ let currentFuncSession = null; // {id, nome} do funcionário logado
 
 function toggleLoginMode() {
   loginMode = loginMode === 'admin' ? 'funcionario' : 'admin';
+  document.getElementById('gestor-recovery-link').hidden = loginMode !== 'admin';
   const userField = document.getElementById('login-usuario-field');
   const btn = document.getElementById('login-mode-btn');
   const title = document.querySelector('.login-box h1');

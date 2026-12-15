@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'">
+<title>Recuperar acesso de gestor | Minas Automóveis</title>
+<link rel="stylesheet" href="recuperar-gestor.css">
+<script defer src="garantia-config.js"></script>
+<script type="module" src="recuperar-gestor.mjs"></script>
+</head>
+<body><main>
+<p class="marca">MINAS AUTOMÓVEIS</p>
+<h1>Recuperar acesso de gestor</h1>
+<p id="aviso" role="status" aria-live="polite">Conferindo acesso…</p>
+<form id="pedir" hidden>
+<p>O link é enviado apenas ao e-mail de recuperação cadastrado para o gestor.</p>
+<button type="submit">Enviar link de redefinição</button>
+</form>
+<form id="trocar" hidden>
+<p>Esta alteração troca a senha de acesso de gestor. Não altera os logins individuais dos funcionários.</p>
+<label>Nova senha<input type="password" name="nova" autocomplete="new-password" minlength="14" maxlength="72" required></label>
+<label>Confirme a nova senha<input type="password" name="confirmacao" autocomplete="new-password" minlength="14" maxlength="72" required></label>
+<button type="submit">Salvar nova senha</button>
+</form>
+<a href="./index.html">Voltar ao Sistema Minas</a>
+</main></body>
+</html>
