@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "Sistema Minas — Conector ao vivo",
+  "version": "1.0.0",
+  "description": "Lê a consulta e o estoque autorizados do AutoCerto e apresenta indicadores agregados no Sistema Minas neste Chrome.",
+  "permissions": ["scripting", "storage", "alarms"],
+  "host_permissions": ["https://sistema.autocerto.com/*", "https://sistemaminas.com/*"],
+  "background": {"service_worker": "background.js"},
+  "content_scripts": [{"matches": ["https://sistemaminas.com/*"], "js": ["bridge.js"], "run_at": "document_idle"}],
+  "action": {"default_title": "Sistema Minas — Conector ao vivo"}
+}

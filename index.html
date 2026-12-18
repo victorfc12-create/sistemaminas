@@ -1069,46 +1069,39 @@ tbody tr:hover td{background:rgba(59,130,246,.05)}
 
 <!-- ===================== PÁGINA: GARANTIAS ===================== -->
 <div id="page-painel-vivo" class="page">
-  <style>
-    #page-painel-vivo{max-width:1800px}
-    .pv-header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:18px}
-    .pv-header h1{font-size:1.7rem;color:var(--text);margin:0 0 5px}
-    .pv-header p{font-size:.86rem;color:var(--text2);margin:0;line-height:1.5}
-    .pv-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-    .pv-actions a{text-decoration:none}
-    .pv-finance{margin-bottom:18px}
-    .pv-finance-heading{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px}
-    .pv-finance-heading h2{margin:0}
-    #pv-finance-kpis{margin-bottom:0}
-    #pv-finance-kpis .kpi{min-width:0;cursor:default}
-    #pv-finance-kpis .kpi label{font-size:.73rem}
-    .pv-note{color:var(--text2);font-size:.8rem;line-height:1.55;margin:9px 0 0}
-    .pv-commercial{padding:0;overflow:hidden}
-    .pv-commercial-title{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:16px 18px;border-bottom:1px solid var(--border)}
-    .pv-commercial-title h2{margin:0}
-    #pv-frame{display:block;width:100%;height:clamp(740px,84vh,1200px);border:0;background:#f8fafc}
-    .pv-help{padding:12px 18px;line-height:1.55;color:var(--text2);font-size:.8rem;border-top:1px solid var(--border)}
-    .pv-help a{color:var(--blue);font-weight:600}
-    @media(max-width:700px){.pv-header h1{font-size:1.35rem}.pv-commercial-title{padding:12px}.pv-help{padding:12px}#pv-frame{height:85vh;min-height:660px}}
-  </style>
-  <header class="pv-header">
-    <div><h1>Painel ao vivo</h1><p>Visão executiva da Minas Automóveis · financeiro e operação comercial em um só lugar.</p></div>
-    <div class="pv-actions">
-      <a class="btn sec" href="https://sistema.autocerto.com/Veiculo/Lista" target="_blank" rel="noopener noreferrer">Abrir Autocerto ↗</a>
-      <button class="btn sec" type="button" id="pv-refresh">Atualizar painel comercial</button>
-      <a class="btn" href="https://painel-minas.netlify.app/" target="_blank" rel="noopener noreferrer">Abrir painel em nova aba ↗</a>
-    </div>
-  </header>
-  <section class="sec-box pv-finance" aria-labelledby="pv-finance-title">
-    <div class="pv-finance-heading"><h2 id="pv-finance-title">Financeiro · <span id="pv-month">Mês selecionado</span></h2><button type="button" class="btn sec btn-sm" onclick="setPage('dashboard')">Ver detalhes financeiros</button></div>
-    <div id="pv-finance-kpis" class="kpi-grid" aria-live="polite"></div>
-    <p class="pv-note">Fonte: Sistema Minas. Os números seguem o mês selecionado e a mesma fórmula do dashboard financeiro.</p>
-  </section>
-  <section class="sec-box pv-commercial" aria-labelledby="pv-commercial-title">
-    <div class="pv-commercial-title"><div><h2 id="pv-commercial-title">Operação comercial · Autocerto</h2><p class="pv-note">Leads, atendimentos, estoque, campanhas, equipe e alertas.</p></div><button class="btn sec btn-sm" type="button" onclick="setPage('leads')">Análise de leads</button></div>
-    <iframe id="pv-frame" title="Painel comercial Minas Automóveis" referrerpolicy="no-referrer" loading="lazy"></iframe>
-    <div class="pv-help"><strong>Atualização:</strong> o painel comercial utiliza o conector original do Painel Minas. Verifique a data da última leitura dentro dele. Se aparecer “Parado”, abra o painel em nova aba, clique em “Conectar este computador” e mantenha o Chrome da loja autenticado no Autocerto. <a href="https://painel-minas.netlify.app/" target="_blank" rel="noopener noreferrer">Abrir conexão e painel ↗</a></div>
-  </section>
+<style>
+#page-painel-vivo{max-width:1800px}
+.pv-header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.pv-header h1{font-size:1.7rem;color:var(--text);margin:0 0 5px}
+.pv-header p,.pv-note{color:var(--text2);font-size:.83rem;line-height:1.55;margin:6px 0}
+.pv-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.pv-actions a{text-decoration:none}
+.pv-finance{margin-bottom:18px}.pv-heading{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.pv-heading h2{margin:0}.pv-heading small{color:var(--text2)}
+#pv-finance-kpis{margin:0}
+.pv-connect{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:15px 18px;margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+#pv-connection{font-weight:700;color:#b45309}#pv-connection[data-status=ok]{color:#16834a}#pv-connection[data-status=error]{color:#b91c1c}
+#pv-error{color:#b91c1c;font-size:.8rem;margin:4px 0}
+#pv-install{padding:14px;border:1px dashed var(--border2);border-radius:12px;margin-bottom:18px;background:var(--bg2)}
+#pv-install p{margin:8px 0;color:var(--text2);font-size:.83rem;line-height:1.6}
+.pv-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-bottom:14px}
+.pv-card{padding:16px;border-radius:12px;border:1px solid var(--border);background:var(--bg2);min-width:0;box-shadow:0 2px 5px #10234d09}
+.pv-value{display:block;margin:8px 0;font-size:clamp(1.25rem,2vw,1.8rem);letter-spacing:-.03em;color:var(--text);overflow-wrap:anywhere}
+.pv-label{font-size:.78rem;color:var(--text2);font-weight:650}.pv-detail{font-size:.7rem;color:var(--text2);line-height:1.4}
+.pv-layout{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:12px}
+.pv-box{min-width:0;border:1px solid var(--border);border-radius:12px;padding:14px;background:var(--bg2)}.pv-box h3{font-size:.93rem;margin:0 0 12px;color:var(--text)}
+.pv-table-wrap{overflow:auto}.pv-table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:.78rem}.pv-table :is(td,th){text-align:left;padding:9px 7px;border-bottom:1px solid var(--border)}.pv-table th{color:var(--text2)}
+.pv-bar-row{margin:9px 0}.pv-bar-label{display:flex;justify-content:space-between;gap:8px;font-size:.78rem}.pv-track{height:6px;border-radius:8px;background:var(--bg3);margin-top:6px}.pv-fill{background:var(--blue);height:100%;border-radius:8px}
+.pv-alert{padding:10px 12px;border-left:3px solid #d2aa64;background:#fdf8ed;color:#6c4b19;border-radius:5px;margin:6px 0;font-size:.83rem}.pv-empty{font-size:.82rem;color:var(--text2);padding:12px 0}
+@media(max-width:700px){.pv-header h1{font-size:1.35rem}.pv-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.pv-card{padding:12px}}
+</style>
+<header class="pv-header"><div><h1>Painel ao vivo</h1><p>Visão executiva da Minas Automóveis · financeiro e operação comercial em um só lugar.</p></div>
+ <div class="pv-actions"><a class="btn sec" href="https://sistema.autocerto.com/Veiculo/Lista" target="_blank" rel="noopener noreferrer">Abrir Autocerto ↗</a><a class="btn sec" href="https://painel-minas.netlify.app/" target="_blank" rel="noopener noreferrer">Painel original ↗</a></div></header>
+<div class="pv-connect"><div><div id="pv-connection" role="status">Verificando conector…</div><p class="pv-note">Leitura automática no Chrome autenticado · sem alterar o CRM.</p><p id="pv-error" role="alert"></p></div><div class="pv-actions"><button class="btn" id="pv-connect" type="button">Conectar ao Autocerto</button><button class="btn sec" id="pv-refresh" type="button">Atualizar agora</button><button class="btn sec" id="pv-stop" type="button" hidden>Pausar</button></div></div>
+<div id="pv-install"><strong>Primeira conexão neste computador</strong><p>Baixe o conector, extraia o ZIP, abra <code>chrome://extensions</code> no Chrome, ative o Modo do desenvolvedor e clique em Carregar sem compactação. Selecione a pasta <b>conector-minas</b> (contém manifest.json). Depois recarregue o Sistema Minas, mantenha a sessão do Autocerto logada e clique em Conectar. O conector lê somente os indicadores comerciais e guarda a última leitura neste Chrome; nenhuma informação pessoal de cliente é enviada ao painel.</p><a class="btn" href="Conector-Sistema-Minas.zip" download>Baixar conector do Sistema Minas</a></div>
+<section class="sec-box pv-finance"><div class="pv-heading"><h2>Financeiro · <span id="pv-month">Mês selecionado</span></h2><button type="button" class="btn sec btn-sm" onclick="setPage('dashboard')">Ver detalhes financeiros</button></div><div id="pv-finance-kpis" class="kpi-grid"></div><p class="pv-note">Fonte: Sistema Minas. Mesma fórmula do dashboard financeiro e mês selecionado.</p></section>
+<section class="sec-box"><div class="pv-heading"><h2>Leads e atendimento · mês atual</h2><small id="pv-lead-time">Aguardando leitura</small></div><div class="pv-kpis" id="pv-lead-kpis"></div><div class="pv-layout"><div class="pv-box"><h3>Equipe comercial</h3><div id="pv-team"></div></div><div class="pv-box"><h3>Origem dos leads</h3><div id="pv-origins"></div></div><div class="pv-box"><h3>Motivos de finalização</h3><div id="pv-reasons"></div></div></div><p class="pv-note">Fonte: Consulta de leads do Autocerto. Contagens excluem duplicidades/spam; atualização só é aceita se todas as páginas tiverem sido lidas. O tempo sem movimento usa datas do CRM, não comprova ausência de resposta do cliente.</p></section>
+<section class="sec-box"><div class="pv-heading"><h2>Estoque e anúncios</h2><small id="pv-stock-time">Aguardando leitura</small></div><div class="pv-kpis" id="pv-stock-kpis"></div><div class="pv-layout"><div class="pv-box"><h3>Veículos que exigem atenção</h3><div id="pv-stock"></div></div><div class="pv-box"><h3>Publicados por portal</h3><div id="pv-portals"></div></div></div><p class="pv-note">Fonte: Estoque e Integrador do Autocerto. O valor anunciado não representa o custo contábil.</p></section>
+<section class="sec-box"><div class="pv-heading"><h2>O que fazer agora</h2></div><div id="pv-alerts"></div></section>
 </div>
 <div id="page-leads" class="page"></div>
 <div id="page-garantias" class="page">
@@ -4945,42 +4938,97 @@ ALTER PUBLICATION supabase_realtime ADD TABLE garantias;
 <script src="minas-leads.js?v=1"></script>
 <script>
 (()=>{
-  const page=document.getElementById('page-painel-vivo');
-  const frame=document.getElementById('pv-frame');
-  const source=document.getElementById('dash-overview');
-  const output=document.getElementById('pv-finance-kpis');
-  const month=document.getElementById('pv-month');
-  const url='https://painel-minas.netlify.app/';
-  if(!page||!frame||!source||!output||!month)return;
-  function finance(){
-    const empty=document.getElementById('dash-empty');
-    const cards=Array.from(source.querySelectorAll('.kpi'));
-    const selected=document.getElementById('globalMonthSel');
-    month.textContent=selected?.selectedOptions?.[0]?.value?selected.selectedOptions[0].textContent:'Mês não selecionado';
-    output.replaceChildren();
-    if(empty?.style.display==='block'||!cards.length){
-      const p=document.createElement('p');p.className='pv-note';p.textContent='Selecione um mês para consultar os números financeiros.';output.append(p);return;
-    }
-    for(const item of cards){
-      const label=item.querySelector('label');
-      const value=item.querySelector('.val');
-      if(!label||!value)continue;
-      const card=document.createElement('div');
-      card.className=item.className;
-      const l=document.createElement('label');l.textContent=label.textContent;
-      const v=document.createElement('div');v.className=value.className;v.textContent=value.textContent;
-      card.append(l,v);output.append(card);
-    }
+ const page=document.getElementById('page-painel-vivo'), output=document.getElementById('pv-finance-kpis'), source=document.getElementById('dash-overview'), month=document.getElementById('pv-month');
+ if(!page||!source||!output||!month)return;
+ const $=id=>document.getElementById('pv-'+id);
+ let state=null, snapshot=null, installed=false, waitTimer;
+ const currency=cents=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(cents/100);
+ const date=ms=>new Intl.DateTimeFormat('pt-BR',{dateStyle:'short',timeStyle:'short',timeZone:'America/Sao_Paulo'}).format(ms);
+ const node=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
+ const kpi=(label,val,detail)=>{const c=node('div','pv-card');c.append(node('div','pv-label',label),node('strong','pv-value',val),node('small','pv-detail',detail));return c};
+ function finance(){
+  const empty=document.getElementById('dash-empty'),cards=[...source.querySelectorAll('.kpi')],selected=document.getElementById('globalMonthSel');
+  month.textContent=selected?.selectedOptions?.[0]?.value?selected.selectedOptions[0].textContent:'Mês não selecionado';
+  output.replaceChildren();
+  if(empty?.style.display==='block'||!cards.length){output.append(node('p','pv-note','Selecione um mês no Sistema Minas.'));return}
+  for(const item of cards){
+    const label=item.querySelector('label'),value=item.querySelector('.val');if(!label||!value)continue;
+    const card=node('div',item.className);card.append(node('label','',label.textContent),node('div',value.className,value.textContent));output.append(card);
   }
-  function activate(){
-    if(!page.classList.contains('active'))return;
-    finance();
-    if(!frame.hasAttribute('src'))frame.src=url;
-  }
-  document.getElementById('pv-refresh').addEventListener('click',()=>{frame.src=url;finance()});
-  new MutationObserver(activate).observe(page,{attributes:true,attributeFilter:['class']});
-  new MutationObserver(()=>{if(page.classList.contains('active'))finance()}).observe(source,{childList:true,subtree:true,characterData:true});
-  activate();
+ }
+ const fresh=data=>data&&Date.now()-data.at<15*60000;
+ function table(headers,rows){
+  const wrapper=node('div','pv-table-wrap'),t=node('table','pv-table'),head=node('thead'),tr=node('tr');
+  for(const h of headers)tr.append(node('th','',h));head.append(tr);t.append(head);
+  const body=node('tbody');
+  for(const row of rows){const tr=node('tr');for(const cell of row)tr.append(node('td','',cell));body.append(tr)}
+  t.append(body);wrapper.append(t);return wrapper;
+ }
+ const blank=message=>node('p','pv-empty',message);
+ function bars(items){
+  const box=node('div','pv-bars'),max=Math.max(1,...items.map(x=>x.count));
+  for(const item of items){
+    const r=node('div','pv-bar-row'),header=node('div','pv-bar-label');header.append(node('span','',item.name),node('b','',item.count));
+    const track=node('div','pv-track'),fill=node('div','pv-fill');fill.style.width=Math.round(item.count/max*100)+'%';track.append(fill);r.append(header,track);box.append(r);
+  }return box;
+ }
+ function render(){
+  const l=snapshot?.leads,s=snapshot?.stock,connected=state?.enabled;
+  $('connection').textContent=installed?(state?.status==='syncing'?'Consultando Autocerto…':state?.status==='error'?'Falha na última leitura':connected&&fresh(l)&&fresh(s)?'Conectado · atualização a cada 5 min':connected?'Aguardando leitura atualizada':'Conector instalado · pausado'):'Conector não detectado neste Chrome';
+  $('connection').dataset.status=installed?(state?.status==='syncing'?'wait':connected&&fresh(l)&&fresh(s)&&state.status==='ready'?'ok':state?.status==='error'?'error':'wait'):'error';
+  $('error').textContent=state?.error||'';
+  $('connect').hidden=Boolean(connected);
+  $('stop').hidden=!connected;
+  $('refresh').disabled=!connected||state?.status==='syncing';
+  $('install').hidden=installed;
+  $('lead-time').textContent=l?'Última leitura: '+date(l.at)+(fresh(l)?'':' · desatualizada'):'Aguardando leitura';
+  $('stock-time').textContent=s?'Última leitura: '+date(s.at)+(fresh(s)?'':' · desatualizada'):'Aguardando leitura';
+  const mk=(id,entries)=>$(id).replaceChildren(...entries.map(x=>kpi(...x)));
+  mk('lead-kpis',[
+    ['Leads hoje',l?.today??'—','Sem spam e duplicidades'],
+    ['Leads do mês',l?.valid??'—',l?'Consulta: '+l.raw+' registros':'Mês atual'],
+    ['Pendentes',l?.pending??'—','Status no Autocerto'],
+    ['Em andamento',l?.progress??'—','Status no Autocerto'],
+    ['Sem movimento',l?.stale??'—','2+ dias corridos sem andamento'],
+    ['Finalizados',l?.closed??'—','Não equivale a venda']
+  ]);
+  mk('stock-kpis',[
+    ['Estoque no Autocerto',s?.total??'—','Veículos cadastrados'],
+    ['35 dias ou mais',s?.aging??'—','Prioridade de giro'],
+    ['Anunciado há 35+ dias',s?currency(s.agingPriceCents):'—','Preço de anúncio, não custo'],
+    ['Sem preço no site',s?.missingPrice??'—','Preço ausente ou zero'],
+    ['Inativos no site',s?.notOnSite??'—','Verificar publicação']
+  ]);
+  $('team').replaceChildren(l?table(['Vendedor','Leads','Pend.','Andam.','Finaliz.','Parados'],l.sellers.map(v=>[v.name,v.total,v.pending,v.progress,v.closed,v.stale])):blank('Aguardando a primeira consulta.'));
+  $('origins').replaceChildren(l?bars(l.channels):blank('Aguardando a primeira consulta.'));
+  $('reasons').replaceChildren(l?bars(l.reasons):blank('Aguardando a primeira consulta.'));
+  $('portals').replaceChildren(s?bars(s.portals):blank('Aguardando leitura do estoque.'));
+  $('stock').replaceChildren(s?table(['Veículo','Placa','Dias','Preço site','Site','Portais'],s.cars.filter(v=>v.days>=35||!v.priceCents||!v.active).map(v=>[v.model,v.plate||'—',v.days??'—',v.priceCents?currency(v.priceCents):'Não informado',v.active?'Ativo':'Inativo',v.portals.length])):blank('Aguardando leitura do estoque.'));
+  const alerts=[];
+  if(l){if(l.pending)alerts.push(l.pending+' leads pendentes: verificar atendimento.');if(l.stale)alerts.push(l.stale+' leads com 2+ dias sem movimento: retomar contato.');if(l.unexplained)alerts.push(l.unexplained+' finalizados sem motivo informado.')}
+  if(s){if(s.aging)alerts.push(s.aging+' veículos com 35+ dias: revisar giro e preço.');if(s.missingPrice)alerts.push(s.missingPrice+' veículos sem preço anunciado.');if(s.notOnSite)alerts.push(s.notOnSite+' veículos inativos no site.')}
+  $('alerts').replaceChildren(...(alerts.length?alerts.map(a=>node('div','pv-alert',a)):[blank(l&&s?'Nenhum alerta pelos critérios selecionados.':'Alertas aparecem após leitura do Autocerto.')]));
+ }
+ function dispatch(kind){window.dispatchEvent(new Event('minas-live-'+kind))}
+ function request(){
+   dispatch('get');clearTimeout(waitTimer);waitTimer=setTimeout(()=>{if(!installed&&page.classList.contains('active'))render()},2200);
+ }
+ window.addEventListener('minas-live-data',event=>{
+   try{
+    const data=JSON.parse(event.detail);
+    if(!data||typeof data!=='object'||!data.state)return;
+    if(data.snapshot?.leads&&(!Array.isArray(data.snapshot.leads.sellers)||!Array.isArray(data.snapshot.leads.channels)||!Array.isArray(data.snapshot.leads.reasons)))return;
+    if(data.snapshot?.stock&&(!Array.isArray(data.snapshot.stock.cars)||!Array.isArray(data.snapshot.stock.portals)))return;
+    installed=true;state=data.state;snapshot=data.snapshot;clearTimeout(waitTimer);if(page.classList.contains('active'))render();
+   }catch{}
+ });
+ $('connect').addEventListener('click',()=>{dispatch('connect');if(!installed){$('connection').textContent='Instale o conector e recarregue esta página.';$('install').hidden=false}});
+ $('refresh').addEventListener('click',()=>dispatch('refresh'));
+ $('stop').addEventListener('click',()=>dispatch('stop'));
+ new MutationObserver(()=>{if(page.classList.contains('active')){finance();render();request()}}).observe(page,{attributes:true,attributeFilter:['class']});
+ new MutationObserver(()=>{if(page.classList.contains('active'))finance()}).observe(source,{childList:true,subtree:true,characterData:true});
+ setInterval(()=>{if(page.classList.contains('active')){render();request()}},30000);
+ render();
 })();
 </script>
 </body>
