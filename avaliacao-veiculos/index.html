@@ -1,0 +1,24 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><meta name="referrer" content="no-referrer"><title>Avaliar veículo | Sistema Minas</title><link rel="stylesheet" href="./estilo.css"></head>
+<body><main><nav><a href="/">← Sistema Minas</a><span>HOMOLOGAÇÃO</span></nav>
+<header><small>MINAS AUTOMÓVEIS</small><h1>Calculadora de precificação</h1><p>Simule a compra e a revenda sem alterar o estoque. Nesta prévia, os valores são informados por você. Pesquisa em tempo real ainda não está ativa.</p></header>
+<form id="avaliar"><section><h2>Veículo</h2><div class="grid">
+<label>Marca, modelo e versão<input name="modelo" placeholder="Ex.: MG4 Urban Luxury 43 kWh" maxlength="100" required></label>
+<label>Ano-modelo<input name="ano" type="number" min="1980" max="2100" step="1" placeholder="2027" required></label>
+<label>Quilometragem<input name="km" type="number" min="0" max="999999" step="1" placeholder="400" required></label>
+<label>Condição<select name="condicao"><option value="usado">Seminovo ou usado</option><option value="licenciado">0 km licenciado</option><option value="zero">0 km sem emplacar</option></select></label></div><div class="acoes"><button type="button" id="pesquisar" class="sec">Pesquisar referências · teste</button></div><p id="pesquisa-status" role="status"></p><div id="pesquisa-resultado" hidden><h3>Resultados simulados</h3><ul id="pesquisa-itens"></ul></div></section>
+<section><h2>Preço e margem</h2><div class="grid">
+<label>Venda provável (R$)<input name="venda" type="number" min=".01" max="100000000" step=".01" required></label>
+<label>Custos diretos (R$)<input name="custos" type="number" min="0" max="1000000" step=".01" required></label>
+<label>Margem desejada (R$)<input name="margem" type="number" min=".01" max="100000000" step=".01" required></label>
+<label>Folga para negociação (R$)<input name="folga" type="number" min="0" max="1000000" step=".01" value="0" required></label></div>
+<details><summary>Adicionar FIPE, Auto Avaliar e links como referência</summary><p>Referências manuais não são verificadas pela calculadora e não alteram o teto.</p><div class="grid">
+<label>FIPE (R$)<input name="fipe" type="number" min=".01" max="100000000" step=".01"></label>
+<label>Mês da FIPE<input name="fipeMes" type="month"></label>
+<label>Auto Avaliar: compra (R$)<input name="autoCompra" type="number" min=".01" max="100000000" step=".01"></label>
+<label>Auto Avaliar: venda (R$)<input name="autoVenda" type="number" min=".01" max="100000000" step=".01"></label>
+<label>Link de um anúncio comparável<input name="link" type="url" maxlength="500" placeholder="https://"></label></div></details>
+<div class="acoes"><button type="submit">Calcular</button><button id="exemplo" type="button" class="sec">Preencher exemplo</button></div></section></form>
+<p id="status" role="status"></p>
+<section id="resultado" hidden aria-live="polite" aria-atomic="true"><h2>Resultado da simulação</h2><p id="veiculo"></p><dl id="valores"></dl><p id="aviso"></p><a id="fonte" hidden target="_blank" rel="noopener noreferrer">Abrir anúncio informado</a></section>
+<footer>Sem pesquisa ao vivo, sem gravação: os dados ficam nesta tela.</footer>
+</main><script type="module" src="./app.mjs"></script></body></html>
