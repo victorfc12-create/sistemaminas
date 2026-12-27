@@ -170,6 +170,8 @@ canvas{max-height:280px}.chart-grid-2,.chart-grid-3{display:grid;grid-template-c
 .pv-alert{background:var(--warn-bg);color:#5E3D00;border-radius:var(--radius-sm);padding:11px 15px;margin-bottom:8px}
 .pv-periodo{display:inline-flex;background:var(--bg5);border-radius:7px;padding:3px}.pv-periodo button{min-width:78px;min-height:38px;border:0;background:none;border-radius:5px;font-size:.92rem;font-weight:600;color:var(--text2);cursor:pointer}.pv-periodo button.on{background:var(--preto);color:#fff}
 
+:is(#pv-money,#pv-champs){grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1240px){:is(#pv-money,#pv-champs){grid-template-columns:1fr 1fr}}
 @media(max-width:1100px){.quick-layout,.quick-meta,.chart-grid-3{grid-template-columns:1fr}.form-grid.g4,.form-grid.g5{grid-template-columns:1fr 1fr}}
 @media(max-width:960px){
   body,body:has(>.nav[style*="none"]){padding:0 0 calc(66px + env(safe-area-inset-bottom))}

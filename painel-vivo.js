@@ -36,7 +36,7 @@
    linha('Tem e vai receber',[seg('cx-banco',t.bancos),seg('cx-receber',t.receber),...(falta>0?[seg('cx-falta',falta)]:[])],tem),linha('A pagar',[seg('cx-pagar',t.pagar)],t.pagar),leg);
  }
  const espera=ms=>{const m=Math.max(0,Math.round((Date.now()-ms)/60000));return m<60?m+' min':m<1440?Math.floor(m/60)+' h':Math.floor(m/1440)+' d'};
- function selo(id,row,at,fonte){const e=$(id),velho=!at||Date.now()-new Date(at)>LIMITE,h=at&&hora(at),hojeE=h&&h.startsWith(br(dia())+'/');e.textContent=fonte+(!row?' ainda não conectado':!at?' sem leitura':velho?' parado desde '+h:' às '+(hojeE?h.slice(-5):h));e.dataset.status=velho?'error':'ok'}
+ function selo(id,row,at,fonte){const e=$(id),velho=!at||Date.now()-new Date(at)>LIMITE,h=at&&hora(at),hojeE=h&&h.startsWith(br(dia())+'/');e.textContent=fonte+(!row?' ainda não conectado':!at?' sem leitura':velho?' parado desde '+h+' (BH)':' às '+(hojeE?h.slice(-5):h)+' (BH)');e.dataset.status=velho?'error':'ok'}
 
  // ---- nomes e cruzamento de leads com vendas
  const chaveNome=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toUpperCase();
