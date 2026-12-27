@@ -1100,16 +1100,36 @@ tbody tr:hover td{background:rgba(59,130,246,.05)}
 .pv-table-wrap{overflow:auto}.pv-table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:.78rem}.pv-table :is(td,th){text-align:left;padding:9px 7px;border-bottom:1px solid var(--border)}.pv-table th{color:var(--text2)}
 .pv-bar-row{margin:9px 0}.pv-bar-label{display:flex;justify-content:space-between;gap:8px;font-size:.78rem}.pv-track{height:6px;border-radius:8px;background:var(--bg3);margin-top:6px}.pv-fill{background:var(--blue);height:100%;border-radius:8px}
 .pv-alert{padding:10px 12px;border-left:3px solid #d2aa64;background:#fdf8ed;color:#6c4b19;border-radius:5px;margin:6px 0;font-size:.83rem}.pv-empty{font-size:.82rem;color:var(--text2);padding:12px 0}
-@media(max-width:700px){.pv-header h1{font-size:1.35rem}.pv-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.pv-card{padding:12px}}
+.pv-err{color:#f87171;font-size:.82rem;margin:4px 0}.pv-err:empty,.pv-note:empty{display:none}.pv-seal{font-weight:700}.pv-heading .pv-seal[data-status=ok]{color:#3dd68c}.pv-heading .pv-seal[data-status=error]{color:#f5a623}
+.pv-bad .pv-value{color:#f87171}.pv-good .pv-value{color:#3dd68c}.pv-table .pv-num{text-align:right;font-variant-numeric:tabular-nums}.pv-table td{white-space:normal;min-width:64px;overflow-wrap:anywhere}.pv-table .pv-num{white-space:nowrap}
+.pv-tag{font-weight:700;white-space:nowrap}.pv-tag.bad{color:#f87171}.pv-tag.good{color:#3dd68c}#page-painel-vivo .sec-box{margin-bottom:18px}#page-painel-vivo .sec-box>.pv-box{margin-bottom:12px}
+.pv-box h4{font-size:.8rem;color:var(--text2);margin:16px 0 4px}#pv-setup summary{cursor:pointer;font-weight:700}#pv-setup h3{font-size:.95rem;margin:18px 0 6px}#pv-setup ol{padding-left:20px}#pv-setup a{color:var(--blue)}#pv-sales .pv-table-wrap,#pv-pay .pv-table-wrap,#pv-today .pv-table-wrap{max-height:430px}
+.pv-table a{color:#60a5fa}
+@media(max-width:700px){.pv-header h1{font-size:1.35rem}.pv-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.pv-card{padding:12px}.pv-value{font-size:1rem;white-space:nowrap;letter-spacing:-.04em}#page-painel-vivo .sec-box{padding:14px}}
 </style>
-<header class="pv-header"><div><h1>Painel ao vivo</h1><p>Visão executiva da Minas Automóveis · financeiro e operação comercial em um só lugar.</p></div>
- <div class="pv-actions"><a class="btn sec" href="https://sistema.autocerto.com/Veiculo/Lista" target="_blank" rel="noopener noreferrer">Abrir Autocerto ↗</a><a class="btn sec" href="https://painel-minas.netlify.app/" target="_blank" rel="noopener noreferrer">Painel original ↗</a></div></header>
-<div class="pv-connect"><div><div id="pv-connection" role="status">Verificando conector…</div><p class="pv-note">Leitura automática no Chrome autenticado · sem alterar o CRM.</p><p id="pv-error" role="alert"></p></div><div class="pv-actions"><button class="btn" id="pv-connect" type="button">Conectar ao Autocerto</button><button class="btn sec" id="pv-refresh" type="button">Atualizar agora</button><button class="btn sec" id="pv-stop" type="button" hidden>Pausar</button></div></div>
-<div id="pv-install"><strong>Primeira conexão neste computador</strong><p>Baixe o conector, extraia o ZIP, abra <code>chrome://extensions</code> no Chrome, ative o Modo do desenvolvedor e clique em Carregar sem compactação. Selecione a pasta <b>conector-minas</b> (contém manifest.json). Depois recarregue o Sistema Minas, mantenha a sessão do Autocerto logada e clique em Conectar. O conector lê somente os indicadores comerciais e guarda a última leitura neste Chrome; nenhuma informação pessoal de cliente é enviada ao painel.</p><a class="btn" href="Conector-Sistema-Minas.zip" download>Baixar conector do Sistema Minas</a></div>
-<section class="sec-box pv-finance"><div class="pv-heading"><h2>Financeiro · <span id="pv-month">Mês selecionado</span></h2><button type="button" class="btn sec btn-sm" onclick="setPage('dashboard')">Ver detalhes financeiros</button></div><div id="pv-finance-kpis" class="kpi-grid"></div><p class="pv-note">Fonte: Sistema Minas. Mesma fórmula do dashboard financeiro e mês selecionado.</p></section>
-<section class="sec-box"><div class="pv-heading"><h2>Leads e atendimento · mês atual</h2><small id="pv-lead-time">Aguardando leitura</small></div><div class="pv-kpis" id="pv-lead-kpis"></div><div class="pv-layout"><div class="pv-box"><h3>Equipe comercial</h3><div id="pv-team"></div></div><div class="pv-box"><h3>Origem dos leads</h3><div id="pv-origins"></div></div><div class="pv-box"><h3>Motivos de finalização</h3><div id="pv-reasons"></div></div></div><p class="pv-note">Fonte: Consulta de leads do Autocerto. Contagens excluem duplicidades/spam; atualização só é aceita se todas as páginas tiverem sido lidas. O tempo sem movimento usa datas do CRM, não comprova ausência de resposta do cliente.</p></section>
-<section class="sec-box"><div class="pv-heading"><h2>Estoque e anúncios</h2><small id="pv-stock-time">Aguardando leitura</small></div><div class="pv-kpis" id="pv-stock-kpis"></div><div class="pv-layout"><div class="pv-box"><h3>Veículos que exigem atenção</h3><div id="pv-stock"></div></div><div class="pv-box"><h3>Publicados por portal</h3><div id="pv-portals"></div></div></div><p class="pv-note">Fonte: Estoque e Integrador do Autocerto. O valor anunciado não representa o custo contábil.</p></section>
+<header class="pv-header"><div><h1>Painel ao vivo</h1><p>Planilha e Autocerto, com leitura a cada 5 minutos.</p><p id="pv-load-error" class="pv-err" role="alert"></p></div>
+ <div class="pv-actions"><a class="btn sec" href="https://sistema.autocerto.com/Lead/Busca" target="_blank" rel="noopener noreferrer">Abrir Autocerto ↗</a></div></header>
+<section class="sec-box"><div class="pv-heading"><h2>Dinheiro agora</h2><small id="pv-sheet-time" class="pv-seal"></small></div><p class="pv-note" id="pv-sheet-tab"></p><p class="pv-err" id="pv-sheet-error" role="alert"></p>
+ <div class="pv-kpis" id="pv-money"></div>
+ <div class="pv-layout"><div class="pv-box"><h3>Saldo por conta</h3><div id="pv-banks"></div></div><div class="pv-box"><h3>A pagar</h3><div id="pv-pay"></div></div></div></section>
+<section class="sec-box"><div class="pv-heading"><h2>Resultado do mês</h2></div><div class="pv-kpis" id="pv-month"></div>
+ <div class="pv-layout"><div class="pv-box"><h3>Custo da loja por grupo</h3><div id="pv-costs"></div></div><div class="pv-box"><h3>Vendas do mês</h3><div id="pv-sales"></div></div></div></section>
+<section class="sec-box"><div class="pv-heading"><h2>Leads e atendimento</h2><small id="pv-lead-time" class="pv-seal"></small></div><p class="pv-err" id="pv-auto-error" role="alert"></p><div class="pv-kpis" id="pv-lead-kpis"></div>
+ <div class="pv-box"><h3>Por vendedor</h3><div id="pv-team"></div></div>
+ <div class="pv-box"><h3>Leads do dia e pendentes</h3><div id="pv-today"></div></div>
+ <div class="pv-layout"><div class="pv-box"><h3>Desempenho dos sites</h3><div id="pv-origins"></div></div><div class="pv-box"><h3>Motivos de finalização</h3><div id="pv-reasons"></div></div></div>
+ <p class="pv-note">"Sem atendimento" é o lead que continua Pendente no Autocerto. Se o vendedor respondeu só pelo WhatsApp e não registrou, ele aparece aqui.</p></section>
+<section class="sec-box"><div class="pv-heading"><h2>Estoque e anúncios</h2><small id="pv-stock-time" class="pv-seal"></small></div><div class="pv-kpis" id="pv-stock-kpis"></div><div class="pv-layout"><div class="pv-box"><h3>Veículos que exigem atenção</h3><div id="pv-stock"></div></div><div class="pv-box"><h3>Publicados por portal</h3><div id="pv-portals"></div></div></div></section>
 <section class="sec-box"><div class="pv-heading"><h2>O que fazer agora</h2></div><div id="pv-alerts"></div></section>
+<details class="sec-box" id="pv-setup"><summary>Configurar atualização automática</summary>
+ <h3>1. Planilha de vendas (funciona com o computador desligado)</h3>
+ <ol class="pv-note"><li>Clique em <b>Copiar script</b>.</li><li>Abra <a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener noreferrer">script.google.com</a> com a conta Google da planilha, apague o que estiver lá, cole e salve.</li><li>Escolha a função <b>instalar</b>, clique em <b>Executar</b> e autorize.</li></ol>
+ <button class="btn" id="pv-copy" type="button">Copiar script</button> <span id="pv-copied" class="pv-note" role="status"></span><textarea id="pv-script" hidden readonly rows="6" style="width:100%;margin-top:8px"></textarea>
+ <p class="pv-note">O script contém uma chave que só permite enviar dados a este painel. Não compartilhe.</p>
+ <h3>2. Autocerto (precisa deste computador ligado, com o Chrome aberto e logado)</h3>
+ <ol class="pv-note"><li><a href="Conector-Sistema-Minas.zip?v=110" download>Baixe o conector</a> e extraia o ZIP.</li><li>Abra <code>chrome://extensions</code>, ative o Modo do desenvolvedor, clique em Carregar sem compactação e escolha a pasta <b>conector-minas</b>.</li><li>Recarregue esta página, deixe o Autocerto logado e clique em Conectar.</li></ol>
+ <div class="pv-actions"><span id="pv-connection" role="status"></span><button class="btn" id="pv-connect" type="button">Conectar ao Autocerto</button><button class="btn sec" id="pv-refresh" type="button">Atualizar agora</button><button class="btn sec" id="pv-stop" type="button" hidden>Desligar</button></div><p id="pv-error" class="pv-err" role="alert"></p>
+</details>
 </div>
 <div id="page-leads" class="page"></div>
 <div id="page-garantias" class="page">
@@ -1161,6 +1181,7 @@ const authStore={
 };
 const sb = supabase.createClient(SUPA_URL, SUPA_KEY, {auth:{storageKey:'minas-socio-session',storage:authStore}});
 let recuperandoSenha=/type=recovery/.test(location.hash);
+const linkVencido=/error_code=|error=/.test(location.hash);
 sb.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY'){recuperandoSenha=true;setTimeout(mostrarNovaSenha,0);}});
 
 // ============================================================
@@ -2940,6 +2961,7 @@ async function checkAuth() {
     if(data === true) { initSystem(); return; }
   }
   document.getElementById('login-screen').classList.add('show');
+  if(linkVencido) { document.getElementById('login-err').textContent = 'Este link já foi usado ou venceu. Abra o e-mail mais recente ou peça outro em "Esqueci minha senha".'; history.replaceState(null,'',location.pathname); }
   setTimeout(()=>document.getElementById('login-email').focus(), 100);
 }
 
@@ -4979,100 +5001,6 @@ ALTER PUBLICATION supabase_realtime ADD TABLE garantias;
 <script src="import-view.js?v=23"></script>
 <script src="garantias-resumo.js"></script>
 <script src="minas-leads.js?v=1"></script>
-<script>
-(()=>{
- const page=document.getElementById('page-painel-vivo'), output=document.getElementById('pv-finance-kpis'), source=document.getElementById('dash-overview'), month=document.getElementById('pv-month');
- if(!page||!source||!output||!month)return;
- const $=id=>document.getElementById('pv-'+id);
- let state=null, snapshot=null, installed=false, waitTimer;
- const currency=cents=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(cents/100);
- const date=ms=>new Intl.DateTimeFormat('pt-BR',{dateStyle:'short',timeStyle:'short',timeZone:'America/Sao_Paulo'}).format(ms);
- const node=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
- const kpi=(label,val,detail)=>{const c=node('div','pv-card');c.append(node('div','pv-label',label),node('strong','pv-value',val),node('small','pv-detail',detail));return c};
- function finance(){
-  const empty=document.getElementById('dash-empty'),cards=[...source.querySelectorAll('.kpi')],selected=document.getElementById('globalMonthSel');
-  month.textContent=selected?.selectedOptions?.[0]?.value?selected.selectedOptions[0].textContent:'Mês não selecionado';
-  output.replaceChildren();
-  if(empty?.style.display==='block'||!cards.length){output.append(node('p','pv-note','Selecione um mês no Sistema Minas.'));return}
-  for(const item of cards){
-    const label=item.querySelector('label'),value=item.querySelector('.val');if(!label||!value)continue;
-    const card=node('div',item.className);card.append(node('label','',label.textContent),node('div',value.className,value.textContent));output.append(card);
-  }
- }
- const fresh=data=>data&&Date.now()-data.at<15*60000;
- function table(headers,rows){
-  const wrapper=node('div','pv-table-wrap'),t=node('table','pv-table'),head=node('thead'),tr=node('tr');
-  for(const h of headers)tr.append(node('th','',h));head.append(tr);t.append(head);
-  const body=node('tbody');
-  for(const row of rows){const tr=node('tr');for(const cell of row)tr.append(node('td','',cell));body.append(tr)}
-  t.append(body);wrapper.append(t);return wrapper;
- }
- const blank=message=>node('p','pv-empty',message);
- function bars(items){
-  const box=node('div','pv-bars'),max=Math.max(1,...items.map(x=>x.count));
-  for(const item of items){
-    const r=node('div','pv-bar-row'),header=node('div','pv-bar-label');header.append(node('span','',item.name),node('b','',item.count));
-    const track=node('div','pv-track'),fill=node('div','pv-fill');fill.style.width=Math.round(item.count/max*100)+'%';track.append(fill);r.append(header,track);box.append(r);
-  }return box;
- }
- function render(){
-  const l=snapshot?.leads,s=snapshot?.stock,connected=state?.enabled;
-  $('connection').textContent=installed?(state?.status==='syncing'?'Consultando Autocerto…':state?.status==='error'?'Falha na última leitura':connected&&fresh(l)&&fresh(s)?'Conectado · atualização a cada 5 min':connected?'Aguardando leitura atualizada':'Conector instalado · pausado'):'Conector não detectado neste Chrome';
-  $('connection').dataset.status=installed?(state?.status==='syncing'?'wait':connected&&fresh(l)&&fresh(s)&&state.status==='ready'?'ok':state?.status==='error'?'error':'wait'):'error';
-  $('error').textContent=state?.error||'';
-  $('connect').hidden=Boolean(connected);
-  $('stop').hidden=!connected;
-  $('refresh').disabled=!connected||state?.status==='syncing';
-  $('install').hidden=installed;
-  $('lead-time').textContent=l?'Última leitura: '+date(l.at)+(fresh(l)?'':' · desatualizada'):'Aguardando leitura';
-  $('stock-time').textContent=s?'Última leitura: '+date(s.at)+(fresh(s)?'':' · desatualizada'):'Aguardando leitura';
-  const mk=(id,entries)=>$(id).replaceChildren(...entries.map(x=>kpi(...x)));
-  mk('lead-kpis',[
-    ['Leads hoje',l?.today??'—','Sem spam e duplicidades'],
-    ['Leads do mês',l?.valid??'—',l?'Consulta: '+l.raw+' registros':'Mês atual'],
-    ['Pendentes',l?.pending??'—','Status no Autocerto'],
-    ['Em andamento',l?.progress??'—','Status no Autocerto'],
-    ['Sem movimento',l?.stale??'—','2+ dias corridos sem andamento'],
-    ['Finalizados',l?.closed??'—','Não equivale a venda']
-  ]);
-  mk('stock-kpis',[
-    ['Estoque no Autocerto',s?.total??'—','Veículos cadastrados'],
-    ['35 dias ou mais',s?.aging??'—','Prioridade de giro'],
-    ['Anunciado há 35+ dias',s?currency(s.agingPriceCents):'—','Preço de anúncio, não custo'],
-    ['Sem preço no site',s?.missingPrice??'—','Preço ausente ou zero'],
-    ['Inativos no site',s?.notOnSite??'—','Verificar publicação']
-  ]);
-  $('team').replaceChildren(l?table(['Vendedor','Leads','Pend.','Andam.','Finaliz.','Parados'],l.sellers.map(v=>[v.name,v.total,v.pending,v.progress,v.closed,v.stale])):blank('Aguardando a primeira consulta.'));
-  $('origins').replaceChildren(l?bars(l.channels):blank('Aguardando a primeira consulta.'));
-  $('reasons').replaceChildren(l?bars(l.reasons):blank('Aguardando a primeira consulta.'));
-  $('portals').replaceChildren(s?bars(s.portals):blank('Aguardando leitura do estoque.'));
-  $('stock').replaceChildren(s?table(['Veículo','Placa','Dias','Preço site','Site','Portais'],s.cars.filter(v=>v.days>=35||!v.priceCents||!v.active).map(v=>[v.model,v.plate||'—',v.days??'—',v.priceCents?currency(v.priceCents):'Não informado',v.active?'Ativo':'Inativo',v.portals.length])):blank('Aguardando leitura do estoque.'));
-  const alerts=[];
-  if(l){if(l.pending)alerts.push(l.pending+' leads pendentes: verificar atendimento.');if(l.stale)alerts.push(l.stale+' leads com 2+ dias sem movimento: retomar contato.');if(l.unexplained)alerts.push(l.unexplained+' finalizados sem motivo informado.')}
-  if(s){if(s.aging)alerts.push(s.aging+' veículos com 35+ dias: revisar giro e preço.');if(s.missingPrice)alerts.push(s.missingPrice+' veículos sem preço anunciado.');if(s.notOnSite)alerts.push(s.notOnSite+' veículos inativos no site.')}
-  $('alerts').replaceChildren(...(alerts.length?alerts.map(a=>node('div','pv-alert',a)):[blank(l&&s?'Nenhum alerta pelos critérios selecionados.':'Alertas aparecem após leitura do Autocerto.')]));
- }
- function dispatch(kind){window.dispatchEvent(new Event('minas-live-'+kind))}
- function request(){
-   dispatch('get');clearTimeout(waitTimer);waitTimer=setTimeout(()=>{if(!installed&&page.classList.contains('active'))render()},2200);
- }
- window.addEventListener('minas-live-data',event=>{
-   try{
-    const data=JSON.parse(event.detail);
-    if(!data||typeof data!=='object'||!data.state)return;
-    if(data.snapshot?.leads&&(!Array.isArray(data.snapshot.leads.sellers)||!Array.isArray(data.snapshot.leads.channels)||!Array.isArray(data.snapshot.leads.reasons)))return;
-    if(data.snapshot?.stock&&(!Array.isArray(data.snapshot.stock.cars)||!Array.isArray(data.snapshot.stock.portals)))return;
-    installed=true;state=data.state;snapshot=data.snapshot;clearTimeout(waitTimer);if(page.classList.contains('active'))render();
-   }catch{}
- });
- $('connect').addEventListener('click',()=>{dispatch('connect');if(!installed){$('connection').textContent='Instale o conector e recarregue esta página.';$('install').hidden=false}});
- $('refresh').addEventListener('click',()=>dispatch('refresh'));
- $('stop').addEventListener('click',()=>dispatch('stop'));
- new MutationObserver(()=>{if(page.classList.contains('active')){finance();render();request()}}).observe(page,{attributes:true,attributeFilter:['class']});
- new MutationObserver(()=>{if(page.classList.contains('active'))finance()}).observe(source,{childList:true,subtree:true,characterData:true});
- setInterval(()=>{if(page.classList.contains('active')){render();request()}},30000);
- render();
-})();
-</script>
+<script src="painel-vivo.js?v=1"></script>
 </body>
 </html>

@@ -1,0 +1,106 @@
+// Sistema Minas - envia a leitura da planilha de vendas ao Painel ao vivo a cada 5 minutos.
+// Este script so LE a planilha. Execute a funcao "instalar" uma vez.
+const CHAVE = '__CHAVE__';
+const PLANILHA = '1WvEWXA2NoNxjHMSHRkz-PI-BESEF6qpah-Xhz_7HazM';
+const DESTINO = '__URL__/rest/v1/rpc/minas_painel_receber';
+const PUBLICA = '__PUBLICA__';
+
+function instalar() {
+  ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'atualizar').forEach(t => ScriptApp.deleteTrigger(t));
+  atualizar();
+  ScriptApp.newTrigger('atualizar').timeBased().everyMinutes(5).create();
+}
+
+function atualizar() {
+  let dados = null, erro = null;
+  try {
+    const abas = SpreadsheetApp.openById(PLANILHA).getSheets();
+    // Usa a ultima aba que tenha o formato do fechamento mensal.
+    for (let i = abas.length - 1; i >= 0 && i >= abas.length - 8 && !dados; i--) {
+      const a = abas[i];
+      if (a.getLastRow() < 20 || a.getMaxColumns() < 17) continue;
+      dados = lerFechamento(a.getRange(1, 1, Math.min(a.getMaxRows(), 140), a.getMaxColumns()).getValues());
+      if (dados) dados.aba = a.getName().trim();
+    }
+    if (!dados) erro = 'Nenhuma aba no formato do fechamento mensal foi encontrada.';
+  } catch (e) { erro = 'Falha ao ler a planilha: ' + e.message; }
+  const r = UrlFetchApp.fetch(DESTINO, {
+    method: 'post', contentType: 'application/json', headers: { apikey: PUBLICA }, muteHttpExceptions: true,
+    payload: JSON.stringify({ p_fonte: 'planilha', p_chave: CHAVE, p_dados: dados, p_erro: erro })
+  });
+  if (r.getResponseCode() !== 200) throw Error('O Sistema Minas recusou o envio (' + r.getResponseCode() + '). Gere o script de novo no painel.');
+}
+
+function lerFechamento(L) {
+  const txt = v => String(v == null ? '' : v).replace(/\s+/g, ' ').trim();
+  const cha = v => txt(v).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
+  const num = v => {
+    if (typeof v === 'number') return isFinite(v) ? Math.round(v * 100) / 100 : null;
+    const s = txt(v).replace(/R\$|\s/g, '');
+    if (!/\d/.test(s) || !/^-?[\d.]+(,\d+)?$/.test(s)) return null;
+    return Number(s.replace(/\./g, '').replace(',', '.'));
+  };
+  const achar = (re, de) => { for (let r = de || 0; r < L.length; r++) for (let c = 0; c < L[r].length; c++) if (re.test(cha(L[r][c]))) return [r, c]; return null; };
+  const ao = (re, de) => { const p = achar(re, de); return p ? num(L[p[0]][p[1] + 1]) : null; };
+  const soma = a => Math.round(a.reduce((s, x) => s + x.valor, 0) * 100) / 100;
+
+  const contas = achar(/^CONTAS BANCARIAS$/), vendas = achar(/^VENDAS DE VEICULOS$/), fimContas = achar(/^TOTAL PATRIMONIO ATIVO EM CONTAS$/);
+  const neg = achar(/^SALDO POSITIVO MENOS NEGATIVO$/), desp = achar(/^TOTAL DE DESPESAS LOJA$/), fimVendas = achar(/^DESPESAS GERAIS$/);
+  if (!contas || !vendas || !fimContas || !neg || !desp || !fimVendas) return null;
+  const c = contas[1], avisos = [];
+
+  // Contas: o primeiro bloco traz bancos e valores a receber; depois da linha vazia, acertos somados na planilha.
+  const banco = /^(ITAU|BRADESCO|BANCO INTER|INTER|SANTANDER|MERCADO PAGO|PAGUE VELOZ|DINHEIRO EM CAIXA|CAIXA|PERSONALITE|NUBANK|C6|SICOOB|BANCO DO BRASIL)\b/;
+  const bancos = [], receber = [], ajustes = []; let bloco = 1;
+  for (let r = contas[0] + 1; r < fimContas[0]; r++) {
+    const nome = txt(L[r][c]), valor = num(L[r][c + 1]);
+    if (/^BANCOS$/.test(cha(nome))) continue;
+    if (!nome) { if (bancos.length) bloco = 2; continue; }
+    if (valor === null) continue;
+    const item = { nome: nome.replace(/\s+(CC|AG)\s+\d.*$/i, ''), valor: valor };
+    if (bloco === 1 && banco.test(cha(nome))) bancos.push(item);
+    else if (bloco === 1 && !/FATURA/.test(cha(nome))) receber.push(item);
+    else ajustes.push(item);
+  }
+  const totalContas = num(L[fimContas[0]][c + 1]);
+  if (totalContas !== null && Math.abs(soma(bancos) + soma(receber) + soma(ajustes) - totalContas) > 1) avisos.push('A soma das contas lidas difere do total da planilha.');
+
+  const pagar = [];
+  for (let r = neg[0] + 1; r < L.length && !/^CARRO ?\/ ?RETORNO/.test(cha(L[r][c])); r++) {
+    const nome = txt(L[r][c]), valor = num(L[r][c + 1]);
+    if (nome && valor) pagar.push({ nome: nome, valor: valor });
+  }
+  const totalPagar = ao(/^SALDO NEGATIVO TOTAL$/);
+  if (totalPagar !== null && Math.abs(soma(pagar) - totalPagar) > 1) avisos.push('A soma do que há a pagar difere do total da planilha.');
+
+  const vendidos = [], v = vendas[1];
+  for (let r = vendas[0] + 1; r < fimVendas[0]; r++) {
+    const nome = txt(L[r][v]);
+    if (nome) vendidos.push({ nome: nome, lucro: num(L[r][v + 1]), repasse: !/^\d{1,3}\s*[-.\u2013 ]/.test(nome) });
+  }
+
+  // Custos: totais de cada quadro; a diferenca para o total da loja fica em "Despesas gerais e outras".
+  const custoLoja = num(L[desp[0]][desp[1] + 1]), custos = [];
+  const quadro = (nome, re, fim) => {
+    const p = achar(re); if (!p) return;
+    for (let r = p[0] + 1; r < desp[0]; r++) {
+      const k = cha(L[r][p[1]]), fecha = fim(k, r, p);
+      if (fecha) { const x = num(L[r][p[1] + 1]); if (x) custos.push({ nome: nome, valor: x }); return; }
+    }
+  };
+  const total = k => /^TOTAL:?$/.test(k);
+  quadro('Equipe', /^FUNCIONARIOS$/, total);
+  quadro('Taxas, combustível e pós-venda', /^GASOLINA\/DESPACHANTE/, total);
+  quadro('Anúncios e tráfego', /^ANUNCIOS ?\/ ?TRAFEGO$/, total);
+  quadro('Serviços e contratos', /^DESPESAS GERAIS$/, (k, r) => total(cha(L[r][v - 2])));
+  quadro('Aluguel, condomínio e IPTU', /^AGUA\/LUZ/, total);
+  quadro('Impostos', /^IMPOSTOS$/, total);
+  if (custoLoja !== null) { const resto = Math.round((custoLoja - soma(custos)) * 100) / 100; if (Math.abs(resto) > 1) custos.push({ nome: 'Água, luz e despesas gerais', valor: resto }); }
+
+  return {
+    bancos: bancos, receber: receber, ajustes: ajustes, pagar: pagar, vendidos: vendidos, custos: custos, avisos: avisos,
+    totais: { bancos: soma(bancos), receber: soma(receber), pagar: totalPagar === null ? soma(pagar) : totalPagar, contasPlanilha: totalContas,
+      custoLoja: custoLoja, pessoais: ao(/^TOTAL DE DESPESAS PESSOAIS$/), lucroVendas: ao(/^TOTAL DE LUCRO$/), lucroMes: ao(/^TOTAL DE LUCRO MES$/),
+      patrimonio: ao(/^PATRIMONIO ATIVO CARROS E CONTA$/), patrimonioAnterior: ao(/^PATRIMONIO MES ANTERIOR$/) }
+  };
+}
