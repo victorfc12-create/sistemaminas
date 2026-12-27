@@ -752,6 +752,9 @@
         <select id="mb_tipo" style="background:var(--bg3);border:1px solid var(--border2);color:var(--text);padding:8px 10px;border-radius:var(--radius-sm);font-size:.83rem;font-family:var(--font)">
           <option value="Conta Corrente">Conta Corrente</option>
           <option value="Conta PJ">Conta PJ</option>
+          <option value="Valor a receber">Valor a receber</option>
+          <option value="Acerto">Acerto</option>
+          <option value="Encerrada">Encerrada</option>
           <option value="Conta Poupança">Conta Poupança</option>
           <option value="Carteira Digital">Carteira Digital</option>
           <option value="Outro">Outro</option>
@@ -1079,6 +1082,9 @@ async function loadAllMonths() {
   if(error){setStatus('err');showToast('Erro: '+error.message,'err');return;}
   setStatus('ok'); allMonths=data||[];
   rebuildMonthSel(); renderMeses(); renderHistorico();
+  // Um mês novo abre sozinho na primeira visita; depois vale a escolha de quem usa.
+  const ultimoMes=allMonths[allMonths.length-1]?.id;
+  if(ultimoMes && localStorage.getItem('ultimoMesVisto')!==ultimoMes){localStorage.setItem('ultimoMesVisto',ultimoMes);activeId=ultimoMes;}
   if(activeId && allMonths.find(m=>m.id===activeId)) await loadActiveMonth(activeId);
   else if(allMonths.length>0) await loadActiveMonth(allMonths[allMonths.length-1].id);
   else { renderDashboard(); renderEntrada(); setTimeout(()=>openModal('modal-import'),400); }
@@ -1836,11 +1842,14 @@ function renderMonthlyOverview(m, totals) {
   renderMonthlyPayments(m);
 }
 
+// Abas da planilha (gid) importadas com patrimônio conferido.
+const MESES_ESPELHO=[1711083872,69739837];
+
 function renderSheetAssets(month) {
   const box=document.getElementById('dash-patrimonio-planilha');
   const cells=month.importacao_planilha?.source_cells;
   const value=Number(month.importacao_planilha?.patrimonio_ativo_conferido ?? cells?.I21?.value ?? cells?.K39?.value);
-  box.hidden=!Number.isFinite(value)||month.importacao_planilha?.gid!==1711083872;
+  box.hidden=!Number.isFinite(value)||!MESES_ESPELHO.includes(month.importacao_planilha?.gid);
   if(box.hidden) return;
   document.getElementById('dash-patrimonio-origem').textContent=fmt(value);
   document.getElementById('dash-patrimonio-componentes').textContent=
@@ -1865,7 +1874,7 @@ document.getElementById('dash-patrimonio-salvar').addEventListener('click',async
   const field=document.getElementById('dash-patrimonio-colagem');
   const status=document.getElementById('dash-patrimonio-status');
   const month=activeMonth;
-  if(month?.importacao_planilha?.gid!==1711083872) return;
+  if(!MESES_ESPELHO.includes(month?.importacao_planilha?.gid)) return;
   const value=parseAssetSheet(field.value);
   if(value===null){
     status.textContent='Confira o intervalo I21:K39. Os valores de I21 e K39 precisam coincidir.';
@@ -2301,9 +2310,9 @@ function renderBancos() {
   if(barPage) barPage.innerHTML=`<div style="background:#000;color:#fff;border:0;border-radius:var(--radius);padding:18px 22px;margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
     <div><div style="font-size:.75rem;color:#B9C2C6;">Saldo Total Disponível</div>
     <div style="font-size:1.9rem;font-weight:700;color:#fff">${fmt(total)}</div>
-    <div style="font-size:.78rem;color:#B9C2C6;margin-top:3px">${bancosList.length} conta(s) cadastrada(s)</div></div>
+    <div style="font-size:.78rem;color:#B9C2C6;margin-top:3px">${bancosList.filter(b=>b.tipo!=='Encerrada').length} conta(s) e valores a receber</div></div>
     <button class="btn sec" onclick="openModalBanco()">+ Adicionar Banco</button></div>`;
-  cards.innerHTML=bancosList.map(b=>{
+  cards.innerHTML=bancosList.filter(b=>b.tipo!=='Encerrada'||Number(b.saldo)).map(b=>{
     const hist=(b.banco_historico||[]).slice().sort((a,c)=>new Date(c.created_at)-new Date(a.created_at));
     const ultimo=hist[0];
     const cor=COR_MAP[b.cor||'blue'];
@@ -2343,7 +2352,7 @@ function renderSaldoBancarioDash() {
         ${totalNeg>0?`<span style="font-size:.8rem;color:#FF9AA3">Compromissos: <b style="color:#FF9AA3">−${fmt(totalNeg)}</b></span>`:''}
       </div>
       <div style="margin-top:10px;border-top:1px solid rgba(100,120,200,0.2);padding-top:10px;display:flex;gap:14px;flex-wrap:wrap">
-        ${bancosList.map(b=>`<span style="font-size:.76rem;color:#B9C2C6">${b.nome}: <b style="color:#fff">${fmt(parseFloat(b.saldo)||0)}</b></span>`).join('')}
+        ${bancosList.filter(b=>b.tipo!=="Encerrada").map(b=>`<span style="font-size:.76rem;color:#B9C2C6">${b.nome}: <b style="color:#fff">${fmt(parseFloat(b.saldo)||0)}</b></span>`).join('')}
       </div>
       <div style="font-size:.72rem;color:#B9C2C6;margin-top:6px">Ver detalhes →</div>
     </div>`;
@@ -4811,7 +4820,7 @@ ALTER PUBLICATION supabase_realtime ADD TABLE garantias;
 </script>
 
 
-<script src="import-view.js?v=23"></script>
+<script src="import-view.js?v=24"></script>
 <script src="garantias-resumo.js"></script>
 <script src="painel-vivo.js?v=5"></script>
 </body>
