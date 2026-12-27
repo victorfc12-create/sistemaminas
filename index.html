@@ -206,15 +206,22 @@ tbody tr:hover td{background:rgba(59,130,246,.05)}
         style="width:100%;background:var(--bg3);border:1px solid var(--border2);color:var(--text);padding:12px 16px;border-radius:var(--radius-sm);font-size:1rem;font-family:var(--font);text-align:center;letter-spacing:1px"
         oninput="document.getElementById('login-err').textContent=''">
     </div>
-    <input type="password" id="login-senha" placeholder="••••••••" 
+    <div id="login-email-field" style="margin-bottom:10px">
+      <input type="email" id="login-email" placeholder="Seu e-mail" autocomplete="username"
+        style="width:100%;background:var(--bg3);border:1px solid var(--border2);color:var(--text);padding:12px 16px;border-radius:var(--radius-sm);font-size:1rem;font-family:var(--font);text-align:center"
+        oninput="document.getElementById('login-err').textContent=''">
+    </div>
+    <input type="password" id="login-senha" placeholder="••••••••" autocomplete="current-password" 
       onkeydown="if(event.key==='Enter') checkLogin()"
       oninput="document.getElementById('login-err').textContent=''">
-    <button class="lb-btn" onclick="checkLogin()">Entrar</button>
+    <label id="login-manter-field" style="display:flex;gap:8px;align-items:center;justify-content:center;margin:10px 0;font-size:.8rem;color:var(--text3)"><input type="checkbox" id="login-manter" style="width:auto"> Manter conectado neste aparelho</label>
+    <button class="lb-btn" id="login-btn" onclick="checkLogin()">Entrar</button>
     <div class="lb-err" id="login-err"></div>
     <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border)">
       <button onclick="toggleLoginMode()" style="background:none;border:none;color:var(--text3);font-size:.78rem;cursor:pointer;font-family:var(--font)" id="login-mode-btn">
         👤 Entrar como Funcionário
       </button>
+      <button onclick="esqueciSenha()" id="login-esqueci" style="display:block;margin:10px auto 0;background:none;border:none;color:var(--text3);font-size:.78rem;cursor:pointer;font-family:var(--font)">Esqueci minha senha</button>
     </div>
     <div class="lb-footer">Sistema financeiro privado</div>
   </div>
@@ -1145,7 +1152,16 @@ tbody tr:hover td{background:rgba(59,130,246,.05)}
 // ============================================================
 
 
-const sb = supabase.createClient(SUPA_URL, SUPA_KEY);
+// Sessão do sócio: fica só na aba, ou no aparelho quando "Manter conectado" for marcado.
+const MANTER_KEY='minas_manter';
+const authStore={
+  getItem:k=>sessionStorage.getItem(k)??localStorage.getItem(k),
+  setItem:(k,v)=>{const keep=localStorage.getItem(MANTER_KEY)==='1';(keep?localStorage:sessionStorage).setItem(k,v);(keep?sessionStorage:localStorage).removeItem(k);},
+  removeItem:k=>{sessionStorage.removeItem(k);localStorage.removeItem(k);}
+};
+const sb = supabase.createClient(SUPA_URL, SUPA_KEY, {auth:{storageKey:'minas-socio-session',storage:authStore}});
+let recuperandoSenha=/type=recovery/.test(location.hash);
+sb.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY'){recuperandoSenha=true;setTimeout(mostrarNovaSenha,0);}});
 
 // ============================================================
 // STATE
@@ -2817,8 +2833,7 @@ async function deleteCompromisso(id, desc) {
 // ============================================================
 // LOGIN
 // ============================================================
-// A senha administrativa é verificada no servidor, sem credencial no HTML.
-const SESSION_KEY = 'finsys_auth';
+// Sócios entram com e-mail e senha; o banco só responde a quem está na lista de sócios.
 const FUNC_SESSION_KEY = 'finsys_func';
 let loginMode = 'admin'; // 'admin' | 'funcionario'
 let currentFuncSession = null; // {id, nome} do funcionário logado
@@ -2829,6 +2844,10 @@ function toggleLoginMode() {
   const btn = document.getElementById('login-mode-btn');
   const title = document.querySelector('.login-box h1');
   const sub = document.querySelector('.login-box p');
+  const socio = loginMode === 'admin';
+  document.getElementById('login-email-field').style.display = socio ? 'block' : 'none';
+  document.getElementById('login-manter-field').style.display = socio ? 'flex' : 'none';
+  document.getElementById('login-esqueci').style.display = socio ? 'block' : 'none';
   if(loginMode === 'funcionario') {
     userField.style.display = 'block';
     btn.textContent = '🔑 Entrar como Gestor';
@@ -2840,71 +2859,104 @@ function toggleLoginMode() {
     btn.textContent = '👤 Entrar como Funcionário';
     title.textContent = 'Gestão Financeira';
     sub.textContent = 'Deus é Bom — Minas Automóveis';
-    setTimeout(()=>document.getElementById('login-senha').focus(), 50);
+    setTimeout(()=>document.getElementById('login-email').focus(), 50);
   }
   document.getElementById('login-err').textContent = '';
   document.getElementById('login-senha').value = '';
 }
 
 async function checkLogin() {
-  const senha = document.getElementById('login-senha').value;
+  const campo = document.getElementById('login-senha');
+  const senha = campo.value;
   const err = document.getElementById('login-err');
+  if(recuperandoSenha) return salvarNovaSenha(senha);
   if(loginMode === 'admin') {
-    const authResult = await sb.rpc('minas_verify_admin_password', {p_password: senha});
-    if(authResult.error) { err.textContent = 'Não foi possível verificar o acesso. Tente novamente.'; return; }
-    if(authResult.data === true) {
-      sessionStorage.setItem(SESSION_KEY, '1');
-      document.getElementById('login-screen').classList.remove('show');
-      initSystem();
-    } else {
-      err.textContent = 'Senha incorreta.';
-      document.getElementById('login-senha').value = '';
-      document.getElementById('login-senha').classList.add('shake');
-      setTimeout(()=>document.getElementById('login-senha').classList.remove('shake'), 400);
-    }
-  } else {
-    // Funcionário login
-    const usuario = document.getElementById('login-usuario').value.trim().toUpperCase();
-    if(!usuario || !senha) { err.textContent = 'Informe nome e senha.'; return; }
+    const email = document.getElementById('login-email').value.trim();
+    if(!email || !senha) { err.textContent = 'Informe e-mail e senha.'; return; }
+    if(document.getElementById('login-manter').checked) localStorage.setItem(MANTER_KEY,'1'); else localStorage.removeItem(MANTER_KEY);
     showLoad('Verificando acesso...');
-    const {data, error} = await sb.from('funcionarios_cad')
-      .select('id,nome,login_senha,ativo')
-      .eq('nome', usuario)
-      .eq('ativo', true)
-      .single();
+    const {error} = await sb.auth.signInWithPassword({email, password: senha});
+    const acesso = error ? null : await sb.rpc('minas_socio');
     hideLoad();
-    if(error || !data) { err.textContent = 'Funcionário não encontrado.'; return; }
-    if(data.login_senha !== senha) { 
-      err.textContent = 'Senha incorreta.';
-      document.getElementById('login-senha').value = '';
-      return; 
+    campo.value = '';
+    if(error) { err.textContent = error.status===400 ? 'E-mail ou senha incorretos.' : 'Não foi possível verificar o acesso. Tente novamente.'; return; }
+    if(acesso.error || acesso.data !== true) {
+      await sb.auth.signOut({scope:'local'});
+      err.textContent = acesso.error ? 'Não foi possível verificar o acesso. Tente novamente.' : 'Esta conta não tem acesso ao sistema.';
+      return;
     }
-    currentFuncSession = {id: data.id, nome: data.nome};
+    document.getElementById('login-screen').classList.remove('show');
+    initSystem();
+  } else {
+    const nome = document.getElementById('login-usuario').value.trim();
+    if(!nome || !senha) { err.textContent = 'Informe nome e senha.'; return; }
+    showLoad('Verificando acesso...');
+    const {data, error} = await sb.rpc('minas_func', {p_acao:'entrar', p:{nome, senha}});
+    hideLoad();
+    campo.value = '';
+    if(error || !data || data.erro) { err.textContent = data?.erro || 'Não foi possível verificar o acesso. Tente novamente.'; return; }
+    currentFuncSession = {id: data.id, nome: data.nome, token: data.token};
     sessionStorage.setItem(FUNC_SESSION_KEY, JSON.stringify(currentFuncSession));
     document.getElementById('login-screen').classList.remove('show');
     initFuncionarioArea();
   }
 }
 
-function checkAuth() {
-  // Check funcionario session first
-  const funcSess = sessionStorage.getItem(FUNC_SESSION_KEY);
-  if(funcSess) {
-    try { currentFuncSession = JSON.parse(funcSess); initFuncionarioArea(); return; } catch(e){}
-  }
-  if(sessionStorage.getItem(SESSION_KEY) === '1') {
-    initSystem();
-  } else {
-    document.getElementById('login-screen').classList.add('show');
-    setTimeout(()=>document.getElementById('login-senha').focus(), 100);
-  }
+async function esqueciSenha() {
+  const email = document.getElementById('login-email').value.trim();
+  const err = document.getElementById('login-err');
+  if(!email) { err.textContent = 'Digite seu e-mail acima e toque de novo.'; return; }
+  const {error} = await sb.auth.resetPasswordForEmail(email, {redirectTo: location.origin+'/'});
+  err.textContent = error ? 'Não foi possível enviar agora. Tente em alguns minutos.' : 'Se o e-mail tiver acesso, o link para criar a senha chega em instantes.';
 }
 
-function logout() {
-  sessionStorage.removeItem(SESSION_KEY);
+function mostrarNovaSenha() {
+  document.getElementById('login-screen').classList.add('show');
+  ['login-email-field','login-usuario-field','login-manter-field','login-esqueci','login-mode-btn'].forEach(id=>document.getElementById(id).style.display='none');
+  document.querySelector('.login-box h1').textContent = 'Criar nova senha';
+  document.querySelector('.login-box p').textContent = 'Use pelo menos 12 caracteres';
+  document.getElementById('login-btn').textContent = 'Salvar senha';
+}
+
+async function salvarNovaSenha(senha) {
+  const err = document.getElementById('login-err');
+  if(senha.length < 12) { err.textContent = 'Use pelo menos 12 caracteres.'; return; }
+  const {error} = await sb.auth.updateUser({password: senha});
+  if(error) { err.textContent = 'Não foi possível salvar. Peça um novo link em "Esqueci minha senha".'; return; }
+  await sb.auth.signOut({scope:'local'});
+  location.replace(location.origin+location.pathname);
+}
+
+async function checkAuth() {
+  if(recuperandoSenha) { mostrarNovaSenha(); return; }
+  const funcSess = sessionStorage.getItem(FUNC_SESSION_KEY);
+  if(funcSess) {
+    try { currentFuncSession = JSON.parse(funcSess); if(currentFuncSession.token) { initFuncionarioArea(); return; } } catch(e){}
+    currentFuncSession = null; sessionStorage.removeItem(FUNC_SESSION_KEY);
+  }
+  const {data:{session}} = await sb.auth.getSession();
+  if(session) {
+    const {data} = await sb.rpc('minas_socio');
+    if(data === true) { initSystem(); return; }
+  }
+  document.getElementById('login-screen').classList.add('show');
+  setTimeout(()=>document.getElementById('login-email').focus(), 100);
+}
+
+async function logout() {
+  if(currentFuncSession) await funcRpc('sair').catch(()=>{});
+  else await sb.auth.signOut({scope:'local'});
   sessionStorage.removeItem(FUNC_SESSION_KEY);
+  localStorage.removeItem(MANTER_KEY);
   currentFuncSession = null;
   location.reload();
+}
+
+async function funcRpc(acao, p={}) {
+  const {data, error} = await sb.rpc('minas_func', {p_acao:acao, p, p_token:currentFuncSession?.token});
+  if(data?.sair) { sessionStorage.removeItem(FUNC_SESSION_KEY); location.reload(); }
+  if(error || data?.erro) throw Error(data?.erro || error.message);
+  return data;
 }
 
 async function initSystem() {
@@ -2927,13 +2979,8 @@ let funcLancamentos = []; // lançamentos do funcionário
 
 async function loadFuncArea() {
   if(!currentFuncSession) return;
-  const query = sb.from('func_lancamentos')
-    .select('*')
-    .eq('func_id', currentFuncSession.id)
-    .order('created_at', {ascending:false});
-  if(activeId) query.eq('mes_id', activeId);
-  const {data} = await query;
-  funcLancamentos = data || [];
+  try { funcLancamentos = await funcRpc('listar', {mes_id: activeId||null}); }
+  catch(e) { showToast('Erro: '+e.message,'err'); }
   renderFuncArea();
 }
 
@@ -3040,13 +3087,8 @@ async function addFuncLancamento() {
   const data_ref = document.getElementById('fl_data').value || new Date().toISOString().split('T')[0];
   if(!valor) { showToast('Informe o valor!','err'); return; }
   showLoad('Salvando...');
-  const {error} = await sb.from('func_lancamentos').insert({
-    func_id: currentFuncSession.id,
-    func_nome: currentFuncSession.nome,
-    tipo, valor, descricao, data_ref,
-    mes_id: activeId||null
-  });
-  if(error) { hideLoad(); showToast('Erro: '+error.message,'err'); return; }
+  try { await funcRpc('lancar', {tipo, valor, descricao, data_ref, mes_id: activeId||null}); }
+  catch(e) { hideLoad(); showToast('Erro: '+e.message,'err'); return; }
   document.getElementById('fl_valor').value = '';
   document.getElementById('fl_descricao').value = '';
   await loadFuncArea();
@@ -3056,7 +3098,7 @@ async function addFuncLancamento() {
 
 async function deleteFuncLancamento(id) {
   if(!confirm('Remover este lançamento?')) return;
-  await sb.from('func_lancamentos').delete().eq('id', id);
+  try { await funcRpc('excluir', {id}); } catch(e) { showToast('Erro: '+e.message,'err'); return; }
   await loadFuncArea();
   showToast('Lançamento removido.');
 }
