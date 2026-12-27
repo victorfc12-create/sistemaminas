@@ -234,7 +234,7 @@ tbody tr:hover td{background:rgba(59,130,246,.05)}
   <div class="nav-tabs">
     <button class="nav-tab active" onclick="setPage('dashboard')">📊 Dashboard</button>
     <button class="nav-tab" onclick="setPage('painel-vivo')">📡 Painel ao vivo</button>
-    <button class="nav-tab" onclick="setPage('leads')">📊 Análise de leads</button>
+    <button class="nav-tab" onclick="setPage('leads')">📊 Leads e vendas</button>
     <button class="nav-tab" onclick="setPage('vendas')">💰 Vendas</button>
     <button class="nav-tab" onclick="setPage('estoque')">🚗 Estoque <span id="badge-estoque" class="badge" style="display:none">0</span></button>
     <button class="nav-tab" onclick="setPage('rapido')">⚡ Lançamento rápido</button>
@@ -1077,8 +1077,8 @@ tbody tr:hover td{background:rgba(59,130,246,.05)}
 <!-- ===================== PÁGINA: GARANTIAS ===================== -->
 <div id="page-painel-vivo" class="page">
 <style>
-#page-painel-vivo{max-width:1800px}
-#page-painel-vivo [hidden]{display:none!important}
+:is(#page-painel-vivo,#page-leads){max-width:1400px}
+:is(#page-painel-vivo,#page-leads) [hidden]{display:none!important}
 .pv-header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:18px}
 .pv-header h1{font-size:1.7rem;color:var(--text);margin:0 0 5px}
 .pv-header p,.pv-note{color:var(--text2);font-size:.83rem;line-height:1.55;margin:6px 0}
@@ -1102,36 +1102,42 @@ tbody tr:hover td{background:rgba(59,130,246,.05)}
 .pv-alert{padding:10px 12px;border-left:3px solid #d2aa64;background:#fdf8ed;color:#6c4b19;border-radius:5px;margin:6px 0;font-size:.83rem}.pv-empty{font-size:.82rem;color:var(--text2);padding:12px 0}
 .pv-err{color:#f87171;font-size:.82rem;margin:4px 0}.pv-err:empty,.pv-note:empty{display:none}.pv-seal{font-weight:700}.pv-heading .pv-seal[data-status=ok]{color:#3dd68c}.pv-heading .pv-seal[data-status=error]{color:#f5a623}
 .pv-bad .pv-value{color:#f87171}.pv-good .pv-value{color:#3dd68c}.pv-table .pv-num{text-align:right;font-variant-numeric:tabular-nums}.pv-table td{white-space:normal;min-width:64px;overflow-wrap:anywhere}.pv-table .pv-num{white-space:nowrap}
-.pv-tag{font-weight:700;white-space:nowrap}.pv-tag.bad{color:#f87171}.pv-tag.good{color:#3dd68c}#page-painel-vivo .sec-box{margin-bottom:18px}#page-painel-vivo .sec-box>.pv-box{margin-bottom:12px}
+.pv-tag{font-weight:700;white-space:nowrap}.pv-tag.bad{color:#f87171}.pv-tag.good{color:#3dd68c}:is(#page-painel-vivo,#page-leads) .sec-box{margin-bottom:18px}.pv-more summary{cursor:pointer;font-weight:700;font-size:1rem}.pv-more[open] summary{margin-bottom:14px}.pv-big{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}.pv-big .pv-value{font-size:clamp(1.35rem,2.2vw,1.9rem)}.pv-seal[data-status=ok]{color:#3dd68c}.pv-seal[data-status=error]{color:#f5a623}.pv-periodo{display:flex;gap:8px;margin-bottom:16px}.pv-periodo button{flex:1;max-width:130px;min-height:44px;border-radius:10px;border:1px solid var(--border2);background:var(--bg2);color:var(--text2);font:inherit;font-weight:700;cursor:pointer}.pv-periodo button.on{background:#1d4ed8;color:#fff;border-color:#1d4ed8}#pv-daily .pv-table-wrap,#pv-soldlist .pv-table-wrap{max-height:520px}#pv-quality{margin-bottom:18px}#pv-bysite h4{font-size:.85rem;color:var(--text2);margin:22px 0 8px}@media(min-width:900px){#pv-money{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .pv-box h4{font-size:.8rem;color:var(--text2);margin:16px 0 4px}#pv-setup summary{cursor:pointer;font-weight:700}#pv-setup h3{font-size:.95rem;margin:18px 0 6px}#pv-setup ol{padding-left:20px}#pv-setup a:not(.btn){color:var(--blue)}#pv-setup a.btn{text-decoration:none;color:#fff}#pv-sales .pv-table-wrap,#pv-pay .pv-table-wrap,#pv-today .pv-table-wrap{max-height:430px}
 .pv-table a{color:#60a5fa}
-@media(max-width:700px){.pv-header h1{font-size:1.35rem}.pv-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.pv-card{padding:12px}.pv-value{font-size:1rem;white-space:nowrap;letter-spacing:-.04em}#page-painel-vivo .sec-box{padding:14px}}
+@media(max-width:700px){.pv-header h1{font-size:1.35rem}.pv-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.pv-card{padding:12px}.pv-value{font-size:1rem;white-space:nowrap;letter-spacing:-.04em}:is(#page-painel-vivo,#page-leads) .sec-box{padding:14px}.pv-big{grid-template-columns:repeat(2,minmax(0,1fr))}.pv-big .pv-value{font-size:1.15rem;white-space:normal}}
 </style>
-<header class="pv-header"><div><h1>Painel ao vivo</h1><p>Planilha e Autocerto, com leitura a cada 5 minutos.</p><p id="pv-load-error" class="pv-err" role="alert"></p></div>
- <div class="pv-actions"><a class="btn sec" href="https://sistema.autocerto.com/Lead/Busca" target="_blank" rel="noopener noreferrer">Abrir Autocerto ↗</a></div></header>
-<section class="sec-box"><div class="pv-heading"><h2>Dinheiro agora</h2><small id="pv-sheet-time" class="pv-seal"></small></div><p class="pv-note" id="pv-sheet-tab"></p><p class="pv-err" id="pv-sheet-error" role="alert"></p>
- <div class="pv-kpis" id="pv-money"></div>
- <div class="pv-layout"><div class="pv-box"><h3>Saldo por conta</h3><div id="pv-banks"></div></div><div class="pv-box"><h3>A pagar</h3><div id="pv-pay"></div></div></div></section>
-<section class="sec-box"><div class="pv-heading"><h2>Resultado do mês</h2></div><div class="pv-kpis" id="pv-month"></div>
- <div class="pv-layout"><div class="pv-box"><h3>Custo da loja por grupo</h3><div id="pv-costs"></div></div><div class="pv-box"><h3>Vendas do mês</h3><div id="pv-sales"></div></div></div></section>
-<section class="sec-box"><div class="pv-heading"><h2>Leads e atendimento</h2><small id="pv-lead-time" class="pv-seal"></small></div><p class="pv-err" id="pv-auto-error" role="alert"></p><div class="pv-kpis" id="pv-lead-kpis"></div>
- <div class="pv-box"><h3>Por vendedor</h3><div id="pv-team"></div></div>
- <div class="pv-box"><h3>Leads do dia e pendentes</h3><div id="pv-today"></div></div>
- <div class="pv-layout"><div class="pv-box"><h3>Desempenho dos sites</h3><div id="pv-origins"></div></div><div class="pv-box"><h3>Motivos de finalização</h3><div id="pv-reasons"></div></div></div>
- <p class="pv-note">"Sem atendimento" é o lead que continua Pendente no Autocerto. Se o vendedor respondeu só pelo WhatsApp e não registrou, ele aparece aqui.</p></section>
-<section class="sec-box"><div class="pv-heading"><h2>Estoque e anúncios</h2><small id="pv-stock-time" class="pv-seal"></small></div><div class="pv-kpis" id="pv-stock-kpis"></div><div class="pv-layout"><div class="pv-box"><h3>Veículos que exigem atenção</h3><div id="pv-stock"></div></div><div class="pv-box"><h3>Publicados por portal</h3><div id="pv-portals"></div></div></div></section>
-<section class="sec-box"><div class="pv-heading"><h2>O que fazer agora</h2></div><div id="pv-alerts"></div></section>
+<header class="pv-header"><div><h1>Painel ao vivo</h1><p id="pv-load-error" class="pv-err" role="alert"></p></div></header>
+<section class="sec-box"><div class="pv-heading"><h2>Resultado da empresa</h2><small id="pv-sheet-time" class="pv-seal"></small></div><p class="pv-err" id="pv-sheet-error" role="alert"></p><div class="pv-kpis pv-big" id="pv-money"></div></section>
+<section class="sec-box"><div class="pv-heading"><h2>Vendas e leads</h2><small id="pv-com-time" class="pv-seal"></small></div><div class="pv-kpis pv-big" id="pv-com"></div><button type="button" class="btn sec" onclick="setPage('leads')">Ver análise de leads →</button></section>
+<details class="sec-box pv-more"><summary>Saldo por conta e contas a pagar</summary><div class="pv-layout"><div class="pv-box"><h3>Saldo por conta</h3><div id="pv-banks"></div></div><div class="pv-box"><h3>A pagar</h3><div id="pv-pay"></div></div></div></details>
+<details class="sec-box pv-more"><summary>Custos do mês e lucro por carro</summary><div class="pv-layout"><div class="pv-box"><h3>Custo da loja por grupo</h3><div id="pv-costs"></div></div><div class="pv-box"><h3>Lucro por carro</h3><div id="pv-sales"></div></div></div></details>
+<details class="sec-box pv-more"><summary>Estoque e anúncios</summary><small id="pv-stock-time" class="pv-seal"></small><div class="pv-kpis" id="pv-stock-kpis"></div><div class="pv-layout"><div class="pv-box"><h3>Veículos que exigem atenção</h3><div id="pv-stock"></div></div><div class="pv-box"><h3>Publicados por portal</h3><div id="pv-portals"></div></div></div></details>
 <details class="sec-box" id="pv-setup"><summary>Configurar atualização automática</summary>
  <h3>1. Planilha de vendas (funciona com o computador desligado)</h3>
  <ol class="pv-note"><li>Clique em <b>Copiar script</b>.</li><li>Abra <a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener noreferrer">script.google.com</a> com a conta Google da planilha, apague o que estiver lá, cole e salve.</li><li>Escolha a função <b>instalar</b>, clique em <b>Executar</b> e autorize.</li></ol>
  <button class="btn" id="pv-copy" type="button">Copiar script</button> <span id="pv-copied" class="pv-note" role="status"></span><textarea id="pv-script" hidden readonly rows="6" style="width:100%;margin-top:8px"></textarea>
  <p class="pv-note">O script contém uma chave que só permite enviar dados a este painel. Não compartilhe.</p>
  <h3>2. Autocerto (precisa deste computador ligado, com o Chrome aberto e logado)</h3>
- <ol class="pv-note"><li><a class="btn" href="Conector-Sistema-Minas.zip?v=110" download>Baixar conector</a> e abra o arquivo ZIP para extrair a pasta.</li><li>Abra <code>chrome://extensions</code>, ative o Modo do desenvolvedor, clique em Carregar sem compactação e escolha a pasta <b>conector-minas</b>.</li><li>Recarregue esta página, deixe o Autocerto logado e clique em Conectar.</li></ol>
+ <ol class="pv-note"><li><a class="btn" href="Conector-Sistema-Minas.zip?v=120" download>Baixar conector</a> e abra o arquivo ZIP para extrair a pasta.</li><li>Já tinha o conector? Troque a pasta antiga pela nova e, em <code>chrome://extensions</code>, clique na seta circular do Sistema Minas.</li><li>Abra <code>chrome://extensions</code>, ative o Modo do desenvolvedor, clique em Carregar sem compactação e escolha a pasta <b>conector-minas</b>.</li><li>Recarregue esta página, deixe o Autocerto logado e clique em Conectar.</li></ol>
  <div class="pv-actions"><span id="pv-connection" role="status"></span><button class="btn" id="pv-connect" type="button">Conectar ao Autocerto</button><button class="btn sec" id="pv-refresh" type="button">Atualizar agora</button><button class="btn sec" id="pv-stop" type="button" hidden>Desligar</button></div><p id="pv-error" class="pv-err" role="alert"></p>
 </details>
 </div>
-<div id="page-leads" class="page"></div>
+<div id="page-leads" class="page">
+<header class="pv-header"><div><h1>Leads e vendas por site</h1><p>Dados do Autocerto no mês atual.</p><p id="pv-load-error2" class="pv-err" role="alert"></p><p class="pv-err" id="pv-auto-error" role="alert"></p></div><small id="pv-lead-time" class="pv-seal"></small></header>
+<div class="pv-periodo" role="group" aria-label="Período"><button type="button" data-periodo="hoje">Hoje</button><button type="button" data-periodo="ontem">Ontem</button><button type="button" data-periodo="semana">7 dias</button><button type="button" data-periodo="mes">Mês</button></div>
+<div class="pv-alert" id="pv-need" hidden>Para ver vendas por site e por vendedor, atualize o conector: Painel ao vivo › Configurar atualização automática.</div>
+<div class="pv-kpis pv-big" id="pv-champs"></div>
+<section class="sec-box"><h2>Leads e vendas por site</h2><div id="pv-bysite"></div></section>
+<section class="sec-box"><h2>Leads e vendas por vendedor</h2><div id="pv-byseller"></div></section>
+<div id="pv-quality"></div>
+<section class="sec-box"><h2>Dia a dia do mês</h2><div id="pv-daily"></div></section>
+<section class="sec-box"><h2>Atendimento da equipe</h2><div id="pv-team"></div><p class="pv-note">"Sem atendimento" é o lead que continua Pendente no Autocerto. Se o vendedor respondeu só pelo WhatsApp e não registrou, ele aparece aqui.</p></section>
+<details class="sec-box pv-more"><summary>Leads do dia e pendentes</summary><div id="pv-today"></div></details>
+<details class="sec-box pv-more"><summary>Lista de vendas do período</summary><div id="pv-soldlist"></div></details>
+<details class="sec-box pv-more"><summary>Por que os leads foram finalizados</summary><div id="pv-reasons"></div></details>
+<p class="pv-note">Vendas/leads compara as vendas e os leads do mesmo período. Uma venda de hoje pode ter vindo de um lead de outro dia ou de outro mês.</p>
+</div>
 <div id="page-garantias" class="page">
   <section class="sec-box" id="garantias-portal-resumo">
     <h2>Garantias do portal</h2>
@@ -5000,7 +5006,6 @@ ALTER PUBLICATION supabase_realtime ADD TABLE garantias;
 
 <script src="import-view.js?v=23"></script>
 <script src="garantias-resumo.js"></script>
-<script src="minas-leads.js?v=1"></script>
-<script src="painel-vivo.js?v=2"></script>
+<script src="painel-vivo.js?v=3"></script>
 </body>
 </html>
