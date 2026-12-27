@@ -1103,7 +1103,7 @@ tbody tr:hover td{background:rgba(59,130,246,.05)}
 .pv-err{color:#f87171;font-size:.82rem;margin:4px 0}.pv-err:empty,.pv-note:empty{display:none}.pv-seal{font-weight:700}.pv-heading .pv-seal[data-status=ok]{color:#3dd68c}.pv-heading .pv-seal[data-status=error]{color:#f5a623}
 .pv-bad .pv-value{color:#f87171}.pv-good .pv-value{color:#3dd68c}.pv-table .pv-num{text-align:right;font-variant-numeric:tabular-nums}.pv-table td{white-space:normal;min-width:64px;overflow-wrap:anywhere}.pv-table .pv-num{white-space:nowrap}
 .pv-tag{font-weight:700;white-space:nowrap}.pv-tag.bad{color:#f87171}.pv-tag.good{color:#3dd68c}#page-painel-vivo .sec-box{margin-bottom:18px}#page-painel-vivo .sec-box>.pv-box{margin-bottom:12px}
-.pv-box h4{font-size:.8rem;color:var(--text2);margin:16px 0 4px}#pv-setup summary{cursor:pointer;font-weight:700}#pv-setup h3{font-size:.95rem;margin:18px 0 6px}#pv-setup ol{padding-left:20px}#pv-setup a{color:var(--blue)}#pv-sales .pv-table-wrap,#pv-pay .pv-table-wrap,#pv-today .pv-table-wrap{max-height:430px}
+.pv-box h4{font-size:.8rem;color:var(--text2);margin:16px 0 4px}#pv-setup summary{cursor:pointer;font-weight:700}#pv-setup h3{font-size:.95rem;margin:18px 0 6px}#pv-setup ol{padding-left:20px}#pv-setup a:not(.btn){color:var(--blue)}#pv-setup a.btn{text-decoration:none;color:#fff}#pv-sales .pv-table-wrap,#pv-pay .pv-table-wrap,#pv-today .pv-table-wrap{max-height:430px}
 .pv-table a{color:#60a5fa}
 @media(max-width:700px){.pv-header h1{font-size:1.35rem}.pv-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.pv-card{padding:12px}.pv-value{font-size:1rem;white-space:nowrap;letter-spacing:-.04em}#page-painel-vivo .sec-box{padding:14px}}
 </style>
@@ -1127,7 +1127,7 @@ tbody tr:hover td{background:rgba(59,130,246,.05)}
  <button class="btn" id="pv-copy" type="button">Copiar script</button> <span id="pv-copied" class="pv-note" role="status"></span><textarea id="pv-script" hidden readonly rows="6" style="width:100%;margin-top:8px"></textarea>
  <p class="pv-note">O script contém uma chave que só permite enviar dados a este painel. Não compartilhe.</p>
  <h3>2. Autocerto (precisa deste computador ligado, com o Chrome aberto e logado)</h3>
- <ol class="pv-note"><li><a href="Conector-Sistema-Minas.zip?v=110" download>Baixe o conector</a> e extraia o ZIP.</li><li>Abra <code>chrome://extensions</code>, ative o Modo do desenvolvedor, clique em Carregar sem compactação e escolha a pasta <b>conector-minas</b>.</li><li>Recarregue esta página, deixe o Autocerto logado e clique em Conectar.</li></ol>
+ <ol class="pv-note"><li><a class="btn" href="Conector-Sistema-Minas.zip?v=110" download>Baixar conector</a> e abra o arquivo ZIP para extrair a pasta.</li><li>Abra <code>chrome://extensions</code>, ative o Modo do desenvolvedor, clique em Carregar sem compactação e escolha a pasta <b>conector-minas</b>.</li><li>Recarregue esta página, deixe o Autocerto logado e clique em Conectar.</li></ol>
  <div class="pv-actions"><span id="pv-connection" role="status"></span><button class="btn" id="pv-connect" type="button">Conectar ao Autocerto</button><button class="btn sec" id="pv-refresh" type="button">Atualizar agora</button><button class="btn sec" id="pv-stop" type="button" hidden>Desligar</button></div><p id="pv-error" class="pv-err" role="alert"></p>
 </details>
 </div>
@@ -5001,6 +5001,6 @@ ALTER PUBLICATION supabase_realtime ADD TABLE garantias;
 <script src="import-view.js?v=23"></script>
 <script src="garantias-resumo.js"></script>
 <script src="minas-leads.js?v=1"></script>
-<script src="painel-vivo.js?v=1"></script>
+<script src="painel-vivo.js?v=2"></script>
 </body>
 </html>

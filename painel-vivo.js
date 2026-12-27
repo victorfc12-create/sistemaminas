@@ -1,7 +1,7 @@
 (()=>{
  const page=document.getElementById('page-painel-vivo');if(!page)return;
  const $=id=>document.getElementById('pv-'+id);
- let sheet=null,auto=null,loadError='',loaded=false,installed=false,local=null,busy=false,waitTimer;
+ let sheet=null,auto=null,loadError='',loaded=false,installed=false,local=null,busy=false,setupVisto=false;
  const LIMITE=16*60000;
  const money=v=>v==null?'—':new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(v);
  const hora=v=>new Intl.DateTimeFormat('pt-BR',{dateStyle:'short',timeStyle:'short',timeZone:'America/Sao_Paulo'}).format(new Date(v));
@@ -97,7 +97,7 @@
   $('error').textContent=local?.error||'';$('connect').textContent=local?.enabled?'Conectar de novo':'Conectar ao Autocerto';
   $('stop').hidden=!local?.enabled;$('refresh').disabled=!local?.enabled||local.status==='syncing';
  }
- function render(){$('load-error').textContent=loadError;planilha();autocerto();conector();if(loaded&&!sheet&&!auto)$('setup').open=true}
+ function render(){$('load-error').textContent=loadError;planilha();autocerto();conector();if(loaded&&!setupVisto&&(!sheet||!auto)){setupVisto=true;$('setup').open=true}}
  async function load(){
   if(busy)return;busy=true;
   try{const {data,error}=await sb.from('minas_painel').select('fonte,dados,erro,lido_em,tentativa_em');
