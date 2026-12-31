@@ -1,7 +1,7 @@
 // Sistema Minas - envia a leitura da planilha de vendas ao Painel ao vivo a cada 5 minutos.
 // Este script so LE a planilha. Execute a funcao "instalar" uma vez.
 const CHAVE = '__CHAVE__';
-const PLANILHA = '1WvEWXA2NoNxjHMSHRkz-PI-BESEF6qpah-Xhz_7HazM';
+const PLANILHA = '1Eqy5nzhKmQSFQJ82_c5fs6Uzg9bmG_shqFjh8S6YvyE';
 const DESTINO = '__URL__/rest/v1/rpc/minas_painel_receber';
 const PUBLICA = '__PUBLICA__';
 
